@@ -4,14 +4,18 @@ import { ArrowUpRight, Code2, MapPin } from 'lucide-react'
 import StatCard from '../ui/StatCard'
 import api, { getAssetUrl } from '../../api'
 
-export default function About() {
+export default function About({ onReady }) {
   const [data, setData] = useState(null)
   const [timeline, setTimeline] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let active = true
+
     Promise.allSettled([api.getPersonalInfo(), api.getExperience()])
       .then(([personalResult, experienceResult]) => {
+        if (!active) return
+
         if (personalResult.status === 'fulfilled') {
           setData(personalResult.value.data?.data || null)
         } else {
@@ -24,8 +28,16 @@ export default function About() {
           console.error('Failed to load experience timeline', experienceResult.reason)
         }
       })
-      .finally(() => setLoading(false))
-  }, [])
+      .finally(() => {
+        if (!active) return
+        setLoading(false)
+        onReady?.('about')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [onReady])
 
   if (loading) {
     return (

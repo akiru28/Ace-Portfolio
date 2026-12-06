@@ -11,7 +11,7 @@ export default function Footer() {
           <LinkToHome />
           <div className='flex items-center gap-4'>
             <p className='text-xs font-mono text-muted'>
-              Designed & built with care. <span className='text-soft'>&copy; {new Date().getFullYear()} Ace Beralde.</span>
+              HAHAHAHA <span className='text-soft'>&copy; {new Date().getFullYear()} Ace Beralde.</span>
             </p>
             <a href='#home' className='w-8 h-8 rounded border border-line flex items-center justify-center text-soft hover:text-violet-700 hover:border-violet-300 transition-colors' aria-label='Back to top'>
               <ArrowUp className='w-4 h-4' />

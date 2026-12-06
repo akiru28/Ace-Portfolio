@@ -12,7 +12,7 @@ const TABS = [
   { key: 'tech-stack', label: 'Tech stack', icon: Cpu },
 ]
 
-export default function Portfolio() {
+export default function Portfolio({ onReady }) {
   const [projects, setProjects] = useState([])
   const [skills, setSkills] = useState([])
   const [certificates, setCertificates] = useState([])
@@ -23,22 +23,41 @@ export default function Portfolio() {
   const [projectError, setProjectError] = useState('')
 
   useEffect(() => {
-    api.getProjects()
-      .then((res) => setProjects(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch((error) => {
-        console.error('Failed to load projects', error)
-        setProjectError('Projects could not be loaded. Please try again later.')
+    let active = true
+
+    Promise.allSettled([api.getProjects(), api.getSkills(), api.getCertificates()])
+      .then(([projectsResult, skillsResult, certificatesResult]) => {
+        if (!active) return
+
+        if (projectsResult.status === 'fulfilled') {
+          setProjects(Array.isArray(projectsResult.value.data?.data) ? projectsResult.value.data.data : [])
+        } else {
+          console.error('Failed to load projects', projectsResult.reason)
+          setProjectError('Projects could not be loaded. Please try again later.')
+        }
+
+        if (skillsResult.status === 'fulfilled') {
+          setSkills(Array.isArray(skillsResult.value.data?.data) ? skillsResult.value.data.data : [])
+        } else {
+          console.error('Failed to load skills', skillsResult.reason)
+        }
+
+        if (certificatesResult.status === 'fulfilled') {
+          setCertificates(Array.isArray(certificatesResult.value.data?.data) ? certificatesResult.value.data.data : [])
+        } else {
+          console.error('Failed to load certificates', certificatesResult.reason)
+        }
       })
-      .finally(() => setLoadingProjects(false))
+      .finally(() => {
+        if (!active) return
+        setLoadingProjects(false)
+        onReady?.('portfolio')
+      })
 
-    api.getSkills()
-      .then((res) => setSkills(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch((error) => console.error('Failed to load skills', error))
-
-    api.getCertificates()
-      .then((res) => setCertificates(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch((error) => console.error('Failed to load certificates', error))
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [onReady])
 
   return (
     <section id='portfolio' className='section-shell relative py-24 sm:py-32'>

@@ -4,7 +4,7 @@ import api, { getAssetUrl } from '../../api'
 
 const EMPTY_COMMENT = { name: '', message: '', avatar: null }
 
-export default function Contact() {
+export default function Contact({ onReady }) {
   const [contactData, setContactData] = useState(null)
   const [comments, setComments] = useState([])
   const [newComment, setNewComment] = useState(EMPTY_COMMENT)
@@ -17,15 +17,41 @@ export default function Contact() {
   const [commentsError, setCommentsError] = useState('')
 
   useEffect(() => {
-    api.getPersonalInfo()
-      .then((res) => setContactData(res.data?.data || null))
-      .catch((error) => {
-        console.error('Failed to load contact details', error)
-        setContactDataError('Contact details are temporarily unavailable.')
+    let active = true
+
+    Promise.allSettled([api.getPersonalInfo(), api.getComments()])
+      .then(([contactResult, commentsResult]) => {
+        if (!active) return
+
+        if (contactResult.status === 'fulfilled') {
+          setContactData(contactResult.value.data?.data || null)
+        } else {
+          console.error('Failed to load contact details', contactResult.reason)
+          setContactDataError('Contact details are temporarily unavailable.')
+        }
+
+        if (commentsResult.status === 'fulfilled') {
+          const entries = commentsResult.value.data?.data
+          if (Array.isArray(entries)) {
+            setComments(entries)
+          } else {
+            console.error('Failed to load comments', new Error('Comments API returned an invalid response.'))
+            setCommentsError('Comments are temporarily unavailable.')
+          }
+        } else {
+          console.error('Failed to load comments', commentsResult.reason)
+          setCommentsError('Comments are temporarily unavailable.')
+        }
+      })
+      .finally(() => {
+        if (!active) return
+        onReady?.('contact')
       })
 
-    loadComments()
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [onReady])
 
   useEffect(() => {
     if (!newComment.avatar) {
@@ -37,18 +63,6 @@ export default function Contact() {
     setAvatarPreview(objectUrl)
     return () => URL.revokeObjectURL(objectUrl)
   }, [newComment.avatar])
-
-  async function loadComments() {
-    try {
-      const res = await api.getComments()
-      const entries = res.data?.data
-      if (!Array.isArray(entries)) throw new Error('Comments API returned an invalid response.')
-      setComments(entries)
-    } catch (error) {
-      console.error('Failed to load comments', error)
-      setCommentsError('Comments are temporarily unavailable.')
-    }
-  }
 
   async function handleContactSubmit(event) {
     event.preventDefault()

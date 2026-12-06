@@ -26,7 +26,18 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-W
 header('Content-Type: application/json; charset=UTF-8');
 
 if ($origin !== '') {
-    if (!in_array($origin, $allowedOrigins, true)) {
+    $forwardedProto = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''), 2)[0];
+    $requestScheme = strtolower(trim($forwardedProto));
+    if (!in_array($requestScheme, ['http', 'https'], true)) {
+        $https = (string) ($_SERVER['HTTPS'] ?? '');
+        $requestScheme = $https !== '' && strtolower($https) !== 'off' ? 'https' : 'http';
+    }
+
+    $requestHost = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $requestOrigin = $requestHost !== '' ? $requestScheme . '://' . $requestHost : '';
+    $isSameOrigin = $requestOrigin !== '' && strcasecmp($origin, $requestOrigin) === 0;
+
+    if (!$isSameOrigin && !in_array($origin, $allowedOrigins, true)) {
         http_response_code(403);
         exit();
     }

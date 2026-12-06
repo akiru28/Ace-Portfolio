@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Github, Linkedin, Instagram, Facebook } from 'lucide-react'
 import RotatingText from '../RotatingText'
 import ThreeDCard from '../ui/ThreeDCard'
-import api, { getAssetUrl } from '../../api'
+import api, { getAppPageUrl } from '../../api'
 
 const SOCIAL_ICONS = {
   Facebook: Facebook,
@@ -15,9 +15,8 @@ const SOCIAL_ICONS = {
 const ROLES = ['Matulog', 'Magkape', 'Mag Milktea', 'Wala Lang']
 const INSTITUTION = 'Camarines Sur Polytechnic Colleges'
 
-export default function Hero({ theme }) {
+export default function Hero({ theme, onReady }) {
   const [data, setData] = useState(null)
-  const [skills, setSkills] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
@@ -25,35 +24,25 @@ export default function Hero({ theme }) {
     let active = true
 
     api.getPersonalInfo()
-      .then((res) => {
+      .then((profileResult) => {
         if (!active) return
-        setData(res.data?.data)
-        setLoading(false)
+        setData(profileResult.data?.data)
       })
       .catch((error) => {
         console.error('Failed to load hero information', error)
         if (!active) return
         setLoadError('Profile information is temporarily unavailable.')
-        setLoading(false)
       })
-
-    api.getSkills()
-      .then((res) => {
+      .finally(() => {
         if (!active) return
-        const groups = Array.isArray(res.data?.data) ? res.data.data : []
-        const names = groups.flatMap((group) => (
-          Array.isArray(group.skills) ? group.skills.map((skill) => skill.name) : []
-        ))
-        setSkills(names.filter(Boolean).slice(0, 8))
-      })
-      .catch((error) => {
-        console.error('Failed to load skills for the profile badge', error)
+        setLoading(false)
+        onReady?.('hero')
       })
 
     return () => {
       active = false
     }
-  }, [])
+  }, [onReady])
 
   if (loading) {
     return (
@@ -134,7 +123,7 @@ export default function Hero({ theme }) {
                 Get in touch <ArrowRight className='h-4 w-4' />
               </a>
               {data.resume && (
-                <a href={getAssetUrl(data.resume)} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/60 px-5 py-3 text-xs font-medium text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 dark:border-white/15 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-violet-300/40 dark:hover:bg-violet-500/10'>
+                <a href={getAppPageUrl('resume.php')} target='_blank' rel='noopener noreferrer' className='inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/60 px-5 py-3 text-xs font-medium text-slate-700 transition hover:border-violet-300 hover:bg-violet-50 dark:border-white/15 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-violet-300/40 dark:hover:bg-violet-500/10'>
                   View resume <ArrowUpRight className='h-4 w-4' />
                 </a>
               )}
@@ -164,9 +153,6 @@ export default function Hero({ theme }) {
         course={data.course}
         institution={INSTITUTION}
         department='College of Computer Studies'
-        skills={skills}
-        resumeUrl={data.resume ? getAssetUrl(data.resume) : ''}
-        contactEmail={data.email}
         fullHeight
       />
 

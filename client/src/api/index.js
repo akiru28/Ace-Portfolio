@@ -15,6 +15,13 @@ export function getAssetUrl(path) {
   return `${base.replace(/\/?$/, '/')}${normalizedPath}`
 }
 
+export function getAppPageUrl(path) {
+  const normalizedPath = path.replace(/^\/+/, '')
+  const base = import.meta.env.DEV ? `http://localhost${__PHP_APP_BASE__}` : normalizedAppBase
+
+  return `${base.replace(/\/?$/, '/')}${normalizedPath}`
+}
+
 export const apiService = {
   getPersonalInfo: () => instance.get(API_BASE + '/get_personal_info.php'),
   getSkills: () => instance.get(API_BASE + '/get_skills.php'),

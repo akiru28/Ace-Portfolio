@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import QRCode from 'qrcode'
 import { getAssetUrl } from '../../api'
 
 const Lanyard = lazy(() => import('../Lanyard'))
@@ -53,9 +52,6 @@ const CARD_PALETTES = {
     role: '#6d28d9',
     body: '#475569',
     muted: '#64748b',
-    skillPanel: '#ffffff',
-    skillBorder: '#bae6fd',
-    skillText: '#334155',
     strapStart: '#dbeafe',
     strapMiddle: '#ede9fe',
     strapEnd: '#dbeafe',
@@ -90,9 +86,6 @@ const CARD_PALETTES = {
     role: '#c4b5fd',
     body: '#cbd5e1',
     muted: '#94a3b8',
-    skillPanel: '#141d33',
-    skillBorder: '#516b99',
-    skillText: '#e2e8f0',
     strapStart: '#0a1020',
     strapMiddle: '#17142b',
     strapEnd: '#0a1020',
@@ -162,7 +155,7 @@ function loadImageDataUri(source, { format, maxDimension }) {
   })
 }
 
-function createFrontImage({ theme, image, logo, name, role, course, institution, department, qr, qrStatus, qrLabel }) {
+function createFrontImage({ theme, image, logo, name, role, course, institution, department }) {
   const palette = CARD_PALETTES[theme] ?? CARD_PALETTES.light
   const logoMarkup = logo
     ? `<image href="${escapeXml(logo)}" x="60" y="158" width="48" height="48" preserveAspectRatio="xMidYMid meet" />`
@@ -170,10 +163,6 @@ function createFrontImage({ theme, image, logo, name, role, course, institution,
   const imageMarkup = image
     ? `<image href="${escapeXml(image)}" x="142" y="242" width="436" height="530" preserveAspectRatio="xMidYMin slice" clip-path="url(#photoClip)" />`
     : `<g clip-path="url(#photoClip)"><rect x="142" y="242" width="436" height="530" fill="${palette.photoFallback}" /><text x="360" y="526" text-anchor="middle" fill="${palette.fallbackText}" font-family="Arial, sans-serif" font-size="118" font-weight="700">${escapeXml(name.charAt(0) || 'A')}</text></g>`
-  const qrMarkup = qr
-    ? `<rect x="558" y="860" width="104" height="104" rx="14" fill="#f1f8fc" /><image href="${escapeXml(qr)}" x="568" y="870" width="84" height="84" preserveAspectRatio="xMidYMid meet" />`
-    : `<rect x="558" y="860" width="104" height="104" rx="14" fill="#ffffff" stroke="${palette.qrBorder}" /><text x="610" y="916" text-anchor="middle" fill="${palette.qrText}" font-family="Arial, sans-serif" font-size="11">${qrStatus === 'error' ? 'QR UNAVAILABLE' : 'QR LOADING'}</text>`
-
   return toImageDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="720" height="1012" viewBox="0 0 720 1012">
       <defs>
@@ -208,26 +197,18 @@ function createFrontImage({ theme, image, logo, name, role, course, institution,
       <text x="56" y="907" fill="${palette.body}" font-family="Arial, sans-serif" font-size="15">${escapeXml(compactText(course, 50))}</text>
       <text x="56" y="934" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="14">${escapeXml(compactText(institution, 48))}</text>
       <text x="56" y="975" fill="${palette.label}" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">STUDENT  /  DEVELOPER</text>
-      ${qrMarkup}
-      <text x="610" y="984" text-anchor="middle" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="10" letter-spacing="1">${escapeXml(qrLabel)}</text>
     </svg>
   `)
 }
 
-function createBackImage({ theme, logo, name, role, course, institution, department, skills, qr, qrStatus, contact }) {
+function createBackImage({ theme, logo, department, paymentQr, paymentQrStatus }) {
   const palette = CARD_PALETTES[theme] ?? CARD_PALETTES.light
   const logoMarkup = logo
     ? `<image href="${escapeXml(logo)}" x="60" y="158" width="48" height="48" preserveAspectRatio="xMidYMid meet" />`
     : `<text x="84" y="188" text-anchor="middle" fill="#14202c" font-family="Arial, sans-serif" font-size="13" font-weight="700">CSPC</text>`
-  const skillList = skills.length ? skills.slice(0, 8) : ['React', 'PHP', 'MySQL', 'Three.js']
-  const skillMarkup = skillList.map((skill, index) => {
-    const x = index % 2 === 0 ? 56 : 366
-    const y = 500 + Math.floor(index / 2) * 64
-    return `<g><rect x="${x}" y="${y}" width="298" height="48" rx="12" fill="${palette.skillPanel}" stroke="${palette.skillBorder}" stroke-opacity=".9" /><circle cx="${x + 22}" cy="${y + 24}" r="4" fill="${index % 2 === 0 ? palette.accentStart : palette.accentEnd}" /><text x="${x + 38}" y="${y + 30}" fill="${palette.skillText}" font-family="Arial, sans-serif" font-size="17" font-weight="600">${escapeXml(compactText(skill, 24))}</text></g>`
-  }).join('')
-  const qrMarkup = qr
-    ? `<rect x="510" y="790" width="140" height="140" rx="18" fill="#f1f8fc" stroke="url(#accent)" stroke-width="2" /><image href="${escapeXml(qr)}" x="522" y="802" width="116" height="116" preserveAspectRatio="xMidYMid meet" />`
-    : `<rect x="510" y="790" width="140" height="140" rx="18" fill="#ffffff" stroke="${palette.qrBorder}" /><text x="580" y="864" text-anchor="middle" fill="${palette.qrText}" font-family="Arial, sans-serif" font-size="12">${qrStatus === 'error' ? 'QR UNAVAILABLE' : contact ? 'QR LOADING' : 'ADD EMAIL'}</text>`
+  const paymentQrMarkup = paymentQr
+    ? `<rect x="68" y="280" width="584" height="584" rx="24" fill="#ffffff" stroke="url(#accent)" stroke-width="2" /><image href="${escapeXml(paymentQr)}" x="82" y="294" width="556" height="556" preserveAspectRatio="xMidYMid meet" />`
+    : `<rect x="68" y="280" width="584" height="584" rx="24" fill="#ffffff" stroke="${palette.qrBorder}" /><text x="360" y="580" text-anchor="middle" fill="${palette.qrText}" font-family="Arial, sans-serif" font-size="16">${paymentQrStatus === 'error' ? 'QR UNAVAILABLE' : 'QR LOADING'}</text>`
 
   return toImageDataUri(`
     <svg xmlns="http://www.w3.org/2000/svg" width="720" height="1012" viewBox="0 0 720 1012">
@@ -253,18 +234,10 @@ function createBackImage({ theme, logo, name, role, course, institution, departm
       ${logoMarkup}
       <text x="128" y="178" fill="${palette.header}" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="1">Camarines Sur Polytechnic Colleges</text>
       <text x="128" y="204" fill="${palette.label}" font-family="Arial, sans-serif" font-size="14" letter-spacing="1">${escapeXml(compactText(department, 38))}</text>
-      <text x="56" y="324" fill="${palette.name}" font-family="Arial, sans-serif" font-size="104" font-weight="700" letter-spacing="-8">Ace Beralde</text>
-      <text x="60" y="364" fill="${palette.role}" font-family="Arial, sans-serif" font-size="21" font-weight="600">${escapeXml(compactText(role, 34))}</text>
-      <text x="60" y="397" fill="${palette.body}" font-family="Arial, sans-serif" font-size="16">${escapeXml(compactText(course, 50))}</text>
-      <rect x="56" y="430" width="608" height="1" fill="${palette.divider}" opacity="${palette.dividerOpacity}" />
-      <text x="56" y="474" fill="${palette.label}" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3">CORE STACK</text>
-      ${skillMarkup}
-      <text x="56" y="814" fill="${palette.label}" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">CONTACT</text>
-      <text x="56" y="850" fill="${palette.skillText}" font-family="Arial, sans-serif" font-size="18">${escapeXml(compactText(contact, 40))}</text>
-      <text x="56" y="884" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="13">${escapeXml(compactText(institution, 44))}</text>
-      ${qrMarkup}
-      <text x="580" y="953" text-anchor="middle" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="10" letter-spacing="1">SCAN TO EMAIL</text>
-      <text x="56" y="966" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="13" letter-spacing="2">ACE BERALDE  ·  BUILT TO CREATE</text>
+      <rect x="56" y="232" width="608" height="1" fill="${palette.divider}" opacity="${palette.dividerOpacity}" />
+      <text x="360" y="270" text-anchor="middle" fill="${palette.label}" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3">PALIMOS PO</text>
+      ${paymentQrMarkup}
+      <text x="360" y="908" text-anchor="middle" fill="${palette.muted}" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">SCAN PO</text>
     </svg>
   `)
 }
@@ -277,9 +250,6 @@ export default function ThreeDCard({
   course = '',
   institution,
   department,
-  skills = [],
-  resumeUrl = '',
-  contactEmail = '',
   fullHeight = false
 }) {
   const reduceMotion = useReducedMotion()
@@ -290,19 +260,13 @@ export default function ThreeDCard({
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const logo = getAssetUrl('assets/images/cspc-logo.png')
   const photo = image ? getAssetUrl(image) : ''
-  const [images, setImages] = useState({ photo: '', logo: '' })
-  const [qrImages, setQrImages] = useState({ portfolio: '', contact: '' })
-  const [qrStatus, setQrStatus] = useState('loading')
+  const paymentQrSource = getAssetUrl('assets/images/CashG.jpg')
+  const [images, setImages] = useState({ photo: '', logo: '', paymentQr: '', paymentQrStatus: 'loading' })
   const displayName = String(name || '')
   const displayRole = String(role || 'Student / Developer')
   const displayCourse = String(course || '')
   const displayInstitution = String(institution || '')
   const displayDepartment = String(department || '')
-  const displayContact = String(contactEmail || '').trim()
-  const displaySkills = Array.isArray(skills)
-    ? skills.map((skill) => String(skill || '').trim()).filter(Boolean)
-    : []
-  const skillSignature = displaySkills.join('|')
   const strapImage = useMemo(() => createStrapImage(cardTheme), [cardTheme])
 
   useEffect(() => {
@@ -316,55 +280,23 @@ export default function ThreeDCard({
 
     Promise.all([
       load(photo, { format: 'image/jpeg', maxDimension: 2048 }, 'profile photo'),
-      load(logo, { format: 'image/png', maxDimension: 512 }, 'institution logo')
-    ]).then(([photoData, logoData]) => {
-      if (active) setImages({ photo: photoData, logo: logoData })
+      load(logo, { format: 'image/png', maxDimension: 512 }, 'institution logo'),
+      load(paymentQrSource, { format: 'image/png', maxDimension: 512 }, 'payment QR code')
+    ]).then(([photoData, logoData, paymentQrData]) => {
+      if (active) {
+        setImages({
+          photo: photoData,
+          logo: logoData,
+          paymentQr: paymentQrData,
+          paymentQrStatus: paymentQrData ? 'ready' : 'error'
+        })
+      }
     })
 
     return () => {
       active = false
     }
-  }, [photo, logo])
-
-  useEffect(() => {
-    let active = true
-    let portfolioTarget = window.location.href
-
-    if (resumeUrl) {
-      try {
-        portfolioTarget = new URL(resumeUrl, window.location.href).href
-      } catch (error) {
-        console.error('Invalid resume URL for the profile badge QR code', error)
-      }
-    }
-
-    const contactTarget = displayContact ? `mailto:${displayContact}` : ''
-    const options = {
-      errorCorrectionLevel: 'Q',
-      margin: 1,
-      width: 256,
-      color: { dark: '#07111d', light: '#f1f8fc' }
-    }
-    const contactQr = contactTarget ? QRCode.toDataURL(contactTarget, options) : Promise.resolve('')
-
-    setQrStatus('loading')
-    Promise.all([QRCode.toDataURL(portfolioTarget, options), contactQr])
-      .then(([portfolio, contact]) => {
-        if (!active) return
-        setQrImages({ portfolio, contact })
-        setQrStatus('ready')
-      })
-      .catch((error) => {
-        console.error('Failed to generate profile badge QR codes', error)
-        if (!active) return
-        setQrImages({ portfolio: '', contact: '' })
-        setQrStatus('error')
-      })
-
-    return () => {
-      active = false
-    }
-  }, [resumeUrl, displayContact])
+  }, [photo, logo, paymentQrSource])
 
   const cardData = {
     theme: cardTheme,
@@ -374,19 +306,21 @@ export default function ThreeDCard({
     role: displayRole,
     course: displayCourse,
     institution: displayInstitution,
-    department: displayDepartment,
-    skills: displaySkills,
-    qrStatus,
-    qrLabel: resumeUrl ? 'SCAN RESUME' : 'SCAN PORTFOLIO',
-    contact: displayContact
+    department: displayDepartment
   }
   const frontImage = useMemo(
-    () => createFrontImage({ ...cardData, qr: qrImages.portfolio }),
-    [cardTheme, images.photo, images.logo, displayName, displayRole, displayCourse, displayInstitution, displayDepartment, qrImages.portfolio, qrStatus, resumeUrl]
+    () => createFrontImage(cardData),
+    [cardTheme, images.photo, images.logo, displayName, displayRole, displayCourse, displayInstitution, displayDepartment]
   )
   const backImage = useMemo(
-    () => createBackImage({ ...cardData, qr: qrImages.contact }),
-    [cardTheme, images.logo, displayName, displayRole, displayCourse, displayInstitution, displayDepartment, skillSignature, qrImages.contact, qrStatus, displayContact]
+    () => createBackImage({
+      theme: cardTheme,
+      logo: images.logo,
+      department: displayDepartment,
+      paymentQr: images.paymentQr,
+      paymentQrStatus: images.paymentQrStatus
+    }),
+    [cardTheme, images.logo, images.paymentQr, images.paymentQrStatus, displayDepartment]
   )
 
   useEffect(() => {
