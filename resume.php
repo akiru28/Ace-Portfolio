@@ -1,6 +1,71 @@
 <?php
 require_once __DIR__ . '/includes/data.php';
-$resumeAdditionalSkills = ['R Programming Language', 'Virtual Assistance', 'UI Design', 'Communication', 'Typing'];
+$resumeSummary = 'A motivated 3rd-year Bachelor of Science in Information Technology student at Camarines Sur Polytechnic Colleges, College of Computer Studies. Adaptable and hardworking, with a strong sense of responsibility and a willingness to learn. Eager to gain professional experience, apply academic knowledge to practical work, and contribute reliably to a team.';
+$resumeSkills = [
+    'Continuous Learning',
+    'Communication',
+    'Teamwork & Collaboration',
+    'Adaptability & Flexibility',
+    'Positive attitude',
+    'Basic AI Readiness',
+    'Video editing',
+    'Proficient in Microsoft Word',
+];
+$resumeCoursework = [
+    'Information Assurance',
+    'Cyber Security',
+    'IT Security and Management',
+    'Platform Security',
+    'Web Application Development',
+    'Web Systems and Technologies',
+    'Information Management',
+];
+$resumeEducationAchievements = [
+    'High Honors',
+    'Best in CCS',
+    'Best in Work Immersion',
+];
+$resumeExperience = [
+    [
+        'period' => '2024',
+        'title' => 'Work Immersion',
+        'organization' => 'Libon Private High School',
+        'description' => 'Assist faculty members.',
+    ],
+    [
+        'period' => '2024',
+        'title' => 'Electric Wiring Assistant',
+        'organization' => 'Libon Private High School',
+        'description' => 'Assisted on wiring of the new faculty room.',
+    ],
+    [
+        'period' => '2024',
+        'title' => 'ID Printing Assistant',
+        'organization' => 'Libon Private High School',
+        'description' => 'Assisted on printing student IDs.',
+    ],
+];
+$resumeLanguages = [
+    'Filipino (Native) – C1',
+    'English (Conversation) – B2',
+];
+$resumeHobbies = [
+    'Watching anime',
+    'Listening to music',
+    'Online games',
+    'Jogging',
+    'Watching reels',
+    'Learning tech and coding',
+    'Playing Guitar',
+];
+$resumeCertificates = [
+    'APNIC Academy course Cybersecurity Fundamentals',
+    'Certificate of recognition for Outstanding Performance in Work Immersion',
+    'LPHS Film Festival 2023 2nd Best editor',
+    'LPHS Film Festival 2023 2nd Best Film',
+    'Libon Private High School Service Award',
+    'Libon Private High School Loyalty Award',
+];
 $pageTitle = 'Resume — ' . $site['name'];
 require __DIR__ . '/includes/header.php';
 ?>
@@ -15,7 +80,7 @@ require __DIR__ . '/includes/header.php';
             <a class="button button-primary" href="<?= e($site['resume']) ?>" download>Download DOCX <?= icon('download') ?></a>
         </div>
 
-        <article class="resume-sheet" aria-label="Resume preview for Ace Beralde">
+        <article class="resume-sheet" aria-label="Resume preview for <?= e($site['name']) ?>">
             <header class="resume-sheet-header">
                 <div class="resume-header-copy">
                     <h2><?= e($site['name']) ?></h2>
@@ -23,9 +88,6 @@ require __DIR__ . '/includes/header.php';
                     <ul class="resume-contact">
                         <li><?= e($site['email'] !== '' ? $site['email'] : 'N/A') ?></li>
                         <li><?= e($site['phone'] !== '' ? $site['phone'] : 'N/A') ?></li>
-                        <li><?= e($site['location']) ?></li>
-                        <?php if (!empty($site['socials']['LinkedIn'])): ?><li><a href="<?= e($site['socials']['LinkedIn']) ?>">LinkedIn profile</a></li><?php endif; ?>
-                        <?php if (!empty($site['socials']['GitHub'])): ?><li><a href="<?= e($site['socials']['GitHub']) ?>">GitHub profile</a></li><?php endif; ?>
                     </ul>
                 </div>
                 <img class="resume-portrait" src="<?= e($site['hero_image']) ?>" alt="Portrait of <?= e($site['name']) ?>">
@@ -33,78 +95,84 @@ require __DIR__ . '/includes/header.php';
 
             <section class="resume-block">
                 <h3>Professional Summary</h3>
-                <p><?= e($aboutContent['intro']) ?></p>
+                <p><?= e($resumeSummary) ?></p>
             </section>
 
             <section class="resume-block">
                 <h3>Education</h3>
-                <h4><?= e($site['course'] !== '' ? $site['course'] : 'N/A') ?></h4>
-                <p>Camarines Sur Polytechnic Colleges <span class="resume-separator">|</span> College of Computer Studies</p>
-                <p class="resume-muted">Second-year student <span class="resume-separator">|</span> Expected graduation: N/A</p>
+                <article class="resume-entry">
+                    <div class="resume-entry-heading">
+                        <h4>Bachelor of Science in Information Technology</h4>
+                        <span class="resume-period">2024 – Present</span>
+                    </div>
+                    <p>Camarines Sur Polytechnic Colleges <span class="resume-separator">|</span> College of Computer Studies</p>
+                    <p class="resume-muted">Year level: 3rd year</p>
+                    <p>Relevant coursework:</p>
+                    <ul class="resume-detail-list">
+                        <?php foreach ($resumeCoursework as $course): ?><li><?= e($course) ?></li><?php endforeach; ?>
+                    </ul>
+                </article>
+                <article class="resume-entry">
+                    <div class="resume-entry-heading">
+                        <h4>Senior High School</h4>
+                        <span class="resume-period">2022 – 2024</span>
+                    </div>
+                    <p>Libon Private High School</p>
+                    <p>Strand/Track: Technical-Vocational-Livelihood Information and Communications Technology - Computer Systems Servicing (TVL – CSS)</p>
+                    <p>Extracurricular activities and achievements:</p>
+                    <ul class="resume-detail-list">
+                        <?php foreach ($resumeEducationAchievements as $achievement): ?><li><?= e($achievement) ?></li><?php endforeach; ?>
+                    </ul>
+                </article>
+                <article class="resume-entry">
+                    <div class="resume-entry-heading">
+                        <h4>Junior High School</h4>
+                        <span class="resume-period">2018 – 2022</span>
+                    </div>
+                    <p>Libon Private High School</p>
+                </article>
             </section>
 
             <section class="resume-block">
                 <h3>Work Experience</h3>
-                <?php if ($workExperience === []): ?>
-                    <p class="resume-placeholder">N/A</p>
-                <?php else: ?>
-                    <?php foreach ($workExperience as $item): ?>
-                        <article class="resume-project">
+                <?php foreach ($resumeExperience as $item): ?>
+                    <article class="resume-entry">
+                        <div class="resume-entry-heading">
                             <h4><?= e($item['title']) ?></h4>
-                            <p><?= e($item['organization'] !== '' ? $item['organization'] : 'N/A') ?> <span class="resume-separator">|</span> <?= e($item['period']) ?></p>
-                            <p><?= e($item['description']) ?></p>
-                        </article>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </section>
-
-            <section class="resume-block">
-                <h3>Selected Projects</h3>
-                <div class="resume-project-list">
-                    <?php foreach ($projects as $project): ?>
-                        <article class="resume-project">
-                            <h4><?= e($project['title']) ?></h4>
-                            <p><?= e($project['description']) ?></p>
-                            <p class="resume-project-tags"><?= e(implode(', ', $project['tags'])) ?></p>
-                        </article>
-                    <?php endforeach; ?>
-                </div>
-            </section>
-
-            <section class="resume-block">
-                <h3>Technical Skills</h3>
-                <div class="resume-skill-groups">
-                    <?php foreach ($skillGroups as $group => $skills): ?>
-                        <div class="resume-skill-group">
-                            <h4><?= e($group) ?></h4>
-                            <ul class="resume-skills">
-                                <?php foreach ($skills as $skill): ?><li><?= e($skill['name']) ?></li><?php endforeach; ?>
-                            </ul>
+                            <span class="resume-period"><?= e($item['period']) ?></span>
                         </div>
-                    <?php endforeach; ?>
-                </div>
-                <div class="resume-skill-group resume-additional-skills">
-                    <h4>Additional Skills</h4>
-                    <ul class="resume-skills">
-                        <?php foreach ($resumeAdditionalSkills as $skill): ?><li><?= e($skill) ?></li><?php endforeach; ?>
-                    </ul>
-                </div>
+                        <p><?= e($item['organization']) ?></p>
+                        <p><?= e($item['description']) ?></p>
+                    </article>
+                <?php endforeach; ?>
+            </section>
+
+            <section class="resume-block">
+                <h3>Skills</h3>
+                <ul class="resume-skills">
+                    <?php foreach ($resumeSkills as $skill): ?><li><?= e($skill) ?></li><?php endforeach; ?>
+                </ul>
             </section>
 
             <section class="resume-block">
                 <h3>Languages</h3>
-                <p>English <span class="resume-separator">&bull;</span> Proficiency: N/A</p>
-                <p>Filipino <span class="resume-separator">&bull;</span> Proficiency: N/A</p>
+                <ul class="resume-detail-list">
+                    <?php foreach ($resumeLanguages as $language): ?><li><?= e($language) ?></li><?php endforeach; ?>
+                </ul>
             </section>
 
             <section class="resume-block">
-                <h3>Licenses &amp; Certifications</h3>
-                <p class="resume-placeholder">N/A</p>
+                <h3>Hobbies and Interests</h3>
+                <ul class="resume-skills">
+                    <?php foreach ($resumeHobbies as $hobby): ?><li><?= e($hobby) ?></li><?php endforeach; ?>
+                </ul>
             </section>
 
             <section class="resume-block">
-                <h3>References</h3>
-                <p class="resume-placeholder">N/A</p>
+                <h3>Certificates</h3>
+                <ul class="resume-detail-list">
+                    <?php foreach ($resumeCertificates as $certificate): ?><li><?= e($certificate) ?></li><?php endforeach; ?>
+                </ul>
             </section>
         </article>
     </div>

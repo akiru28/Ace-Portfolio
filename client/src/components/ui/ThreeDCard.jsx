@@ -255,6 +255,11 @@ export default function ThreeDCard({
   const reduceMotion = useReducedMotion()
   const cardTheme = theme === 'dark' ? 'dark' : 'light'
   const stageRef = useRef(null)
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(max-width: 1023px)').matches
+  )
   const [loadLanyard, setLoadLanyard] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const [webglUnavailable, setWebglUnavailable] = useState(false)
@@ -268,6 +273,16 @@ export default function ThreeDCard({
   const displayInstitution = String(institution || '')
   const displayDepartment = String(department || '')
   const strapImage = useMemo(() => createStrapImage(cardTheme), [cardTheme])
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined
+
+    const mobileViewport = window.matchMedia('(max-width: 1023px)')
+    const updateViewport = () => setIsMobileViewport(mobileViewport.matches)
+    mobileViewport.addEventListener('change', updateViewport)
+
+    return () => mobileViewport.removeEventListener('change', updateViewport)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -344,10 +359,10 @@ export default function ThreeDCard({
   }, [reduceMotion])
 
   const containerClassName = fullHeight
-    ? 'pointer-events-none relative mx-auto w-full max-w-[360px] lg:absolute lg:inset-0 lg:z-0 lg:mx-0 lg:w-full lg:max-w-none'
+    ? 'pointer-events-none relative mx-auto w-full max-w-[420px] lg:absolute lg:inset-0 lg:z-0 lg:mx-0 lg:w-full lg:max-w-none'
     : 'relative mx-auto w-full max-w-[360px]'
   const stageClassName = fullHeight
-    ? 'relative h-[430px] w-full sm:h-[480px] lg:h-full'
+    ? 'relative h-[460px] w-full sm:h-[500px] lg:h-full'
     : 'relative h-[430px] w-full sm:h-[480px]'
 
   return (
@@ -360,14 +375,14 @@ export default function ThreeDCard({
               frontImage={frontImage}
               backImage={backImage}
               orientation='portrait'
-              anchor={fullHeight ? 'right' : 'center'}
-              anchorOffset={fullHeight ? -0.28 : 0.2}
+              anchor={fullHeight && !isMobileViewport ? 'right' : 'center'}
+              anchorOffset={fullHeight && !isMobileViewport ? -0.28 : 0.2}
               finish='holographic'
               cardColor={cardTheme === 'dark' ? '#0a1020' : '#e8f1ff'}
               strapImage={strapImage}
               strapColor={cardTheme === 'dark' ? '#0a1020' : '#dbeafe'}
               strapWidth={0.76}
-              size={fullHeight ? 0.58 : 0.68}
+              size={fullHeight ? (isMobileViewport ? 0.7 : 0.58) : 0.68}
               strapLength={fullHeight ? 0.64 : 0.5}
               breeze={0.15}
               interactive={!reduceMotion}
@@ -390,7 +405,7 @@ export default function ThreeDCard({
 
 function BadgePreview({ image, fullHeight }) {
   const sizeClassName = fullHeight
-    ? 'w-[190px] sm:w-[208px] lg:w-[min(19vw,270px)]'
+    ? 'w-[220px] sm:w-[240px] lg:w-[min(19vw,270px)]'
     : 'w-[210px] sm:w-[228px]'
 
   return (

@@ -35,16 +35,19 @@ If you already imported an earlier version of this project's schema, import the 
 Copy `.env.example` to `.env` and set the values for your environment. The local XAMPP database defaults are `127.0.0.1:3306`, database `ace_portfolio_db`, username `root`, and an empty password. Keep `.env` private; it is ignored by Git and blocked from Apache requests. The loader reads `.env` on each PHP request, so no restart is needed for file changes. Restart Apache/PHP-FPM after changing process-level environment settings. If using Nginx, keep `.env` outside the public document root or configure Nginx to deny access to dotfiles.
 
 ### Email notification configuration
-The contact form saves each message to `contact_messages` and sends an email notification through SMTP. Set these values in `.env` (or directly in the hosting provider's environment configuration):
+The contact form saves each message to `contact_messages` and then sends an email notification. When `RESEND_API_KEY` is configured, notifications use Resend's HTTPS API; otherwise, the app uses SMTP. Set the applicable values in `.env` (or directly in the hosting provider's environment configuration):
 
+- `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (the sender address must be verified with Resend)
+- `CONTACT_TO_EMAIL` (optional; defaults to the email in the portfolio profile)
 - `SMTP_HOST`, `SMTP_PORT` (usually `587` for TLS or `465` for SSL)
 - `SMTP_USERNAME`, `SMTP_PASSWORD`
 - `SMTP_ENCRYPTION` (`tls` or `ssl`)
 - `SMTP_FROM_EMAIL` (optional; defaults to `SMTP_USERNAME`)
 - `SMTP_FROM_NAME` (optional; defaults to `Portfolio Contact`)
-- `CONTACT_TO_EMAIL` (optional; defaults to the email in the portfolio profile)
 
 For Gmail, use an App Password rather than your regular account password. Google displays it with spaces; keep the full value quoted in `.env`, and the mailer removes those display spaces before SMTP authentication. Quote any other values containing spaces or special characters. Keep credentials private and never commit them. If SMTP is unavailable, the form still saves the message, displays a notification warning, and clears the submitted form to prevent accidental duplicates.
+
+Render Free web services block outbound connections on SMTP ports `25`, `465`, and `587`. For a Free service, configure `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` in Render to send through HTTPS. SMTP requires a Render service plan that permits outbound SMTP connections.
 
 ## Deploy on Render with TiDB Cloud
 
@@ -56,7 +59,7 @@ The project is configured as a Docker web service for Render. The supplied `rend
 4. In Render, create a **Blueprint** from the GitHub repository (or create a Docker web service using the repository's `Dockerfile`). The service listens on Render's `PORT` and builds both the PHP app and React frontend.
 5. Add the TiDB values as Render environment variables: `DB_HOST`, `DB_PORT`, `DB_NAME=ace_portfolio_db`, `DB_USER`, and `DB_PASSWORD`. Copy the TiDB username exactly, including any required account prefix.
 6. Create a Cloudinary free account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in Render. The Blueprint sets `UPLOAD_STORAGE=cloudinary`. Cloudinary currently lists 25 monthly credits on its free plan; usage is quota-limited, so monitor it in the console. Project images, certificate PDFs, and guestbook avatars uploaded after deployment are public portfolio media and will be served from Cloudinary.
-7. Set the SMTP variables in Render (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, and optionally `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `CONTACT_TO_EMAIL`) to enable contact email notifications. Keep all credentials in Render's environment settings, not in source control.
+7. For contact email notifications on Render Free, set `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` in the service's environment settings. Optionally set `CONTACT_TO_EMAIL`; otherwise, notifications go to the email in the portfolio profile. The app uses Resend when its API key is present. SMTP settings (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, and optionally `SMTP_FROM_EMAIL`) are for deployments that allow outbound SMTP. Keep all credentials in Render's environment settings, not in source control.
 8. After the first successful deploy, visit `/admin/setup.php` once to create the admin account, then sign in at `/admin/`.
 
 The app's local XAMPP setup continues to store uploads under `assets/` by default. To use Cloudinary locally, set `UPLOAD_STORAGE=cloudinary` and the three Cloudinary credential variables in `.env`. TiDB Cloud Starter and Essential require TLS; local XAMPP can leave `DB_SSL_CA` empty.
@@ -103,7 +106,7 @@ Ace-Beralde-PHP-Portfolio/
 - Replace the included resume file if it is not the current version you want to share.
 
 ## Contact form behavior
-The React contact form posts to `api/contact.php`, which validates and saves submissions to the `contact_messages` table, then emails the configured recipient through SMTP. The guestbook uses `api/get_comments.php` and `api/post_comment.php`; avatar uploads are limited to JPEG, PNG, GIF, or WEBP images up to 2 MB.
+The React contact form posts to `api/contact.php`, which validates and saves submissions to the `contact_messages` table, then emails the configured recipient through Resend's HTTPS API or SMTP. The guestbook uses `api/get_comments.php` and `api/post_comment.php`; avatar uploads are limited to JPEG, PNG, GIF, or WEBP images up to 2 MB.
 
 ## Notes
 - Certificate records and files are managed through the admin and loaded from the certificates API. The tech-stack tab and project cards load from the existing skills and projects endpoints.

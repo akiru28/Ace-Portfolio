@@ -71,6 +71,12 @@
 .resume-skills li{padding:8px 10px;border:1px solid #dbe3eb;border-radius:5px;background:white;font:10px var(--mono);color:#334155}
 .resume-separator{padding:0 5px;color:#167d8d}
 .resume-block .resume-muted{color:#64748b;font-style:italic}
+.resume-entry+.resume-entry{margin-top:14px}
+.resume-entry-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.resume-entry-heading h4{margin:0}
+.resume-period{flex:0 0 auto;color:#167d8d;font:10px var(--mono)}
+.resume-detail-list{margin:0 0 7px;padding-left:18px;list-style:disc;color:#475569;font-size:12px;line-height:1.75}
+.resume-detail-list li+li{margin-top:2px}
 @media(max-width:760px){.resume-page{padding-top:120px}.resume-page-heading{align-items:flex-start;flex-direction:column}.resume-page-heading .button{width:100%}.resume-sheet{padding:26px 22px}.resume-contact{flex-direction:column;gap:5px}}
 @media print{@page{size:A4;margin:16mm}body{background:white!important;color:#16324f!important}body:before,.site-header,.site-footer,.resume-page-heading{display:none!important}.resume-page,.section{padding:0!important;background:white!important;border:0!important}.resume-page .container{width:100%;max-width:none}.resume-sheet{width:100%;padding:0;border:0;border-radius:0;box-shadow:none}.resume-sheet-header{padding-bottom:12px}.resume-block{margin-top:15px}.resume-skills li{break-inside:avoid}}
 .resume-sheet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
@@ -89,7 +95,7 @@
 .resume-project h4{font-size:13px}
 .resume-project-tags{color:#167d8d!important;font:10px var(--mono)!important}
 .resume-placeholder{font-style:italic;color:#64748b!important}
-@media(max-width:760px){.resume-sheet-header{gap:14px}.resume-portrait{width:98px;height:130px;flex-basis:98px}.resume-contact li{min-width:0;flex-basis:100%}.resume-skill-groups,.resume-project-list{grid-template-columns:1fr}}
+@media(max-width:760px){.resume-sheet-header{gap:14px}.resume-portrait{width:98px;height:130px;flex-basis:98px}.resume-contact li{min-width:0;flex-basis:100%}.resume-entry-heading{align-items:flex-start;flex-direction:column;gap:4px}.resume-skill-groups,.resume-project-list{grid-template-columns:1fr}}
 @media print{@page{size:A4;margin:16mm}.resume-sheet-header{display:flex;gap:18px}.resume-portrait{width:105px;height:134px;flex-basis:105px}.resume-project-list{grid-template-columns:repeat(2,minmax(0,1fr))}.resume-skill-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.resume-contact li{min-width:0}}
 .orb-one{background:rgba(124,58,237,.08)}
 .orb-two{background:rgba(14,165,233,.06)}
