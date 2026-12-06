@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../includes/cloudinary_storage.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonError(405, 'Method not allowed. Use POST.');
@@ -49,19 +50,27 @@ try {
             jsonError(400, 'Invalid image type. Use JPG, PNG, GIF, or WEBP.', ['avatar' => 'Invalid image type']);
         }
 
-        $uploadDir = __DIR__ . '/../assets/uploads/avatars';
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-            throw new RuntimeException('Avatar upload directory could not be created.');
-        }
+        if (upload_storage_uses_cloudinary()) {
+            $avatarPath = upload_asset_to_cloudinary(
+                (string) $upload['tmp_name'],
+                'portfolio/avatars',
+                'image'
+            );
+        } else {
+            $uploadDir = __DIR__ . '/../assets/uploads/avatars';
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+                throw new RuntimeException('Avatar upload directory could not be created.');
+            }
 
-        $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
-        $destination = $uploadDir . DIRECTORY_SEPARATOR . $fileName;
-        if (!move_uploaded_file($upload['tmp_name'], $destination)) {
-            throw new RuntimeException('Avatar upload could not be saved.');
-        }
+            $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
+            $destination = $uploadDir . DIRECTORY_SEPARATOR . $fileName;
+            if (!move_uploaded_file($upload['tmp_name'], $destination)) {
+                throw new RuntimeException('Avatar upload could not be saved.');
+            }
 
-        $avatarPath = 'assets/uploads/avatars/' . $fileName;
-        $storedAvatarPath = $destination;
+            $avatarPath = 'assets/uploads/avatars/' . $fileName;
+            $storedAvatarPath = $destination;
+        }
     }
 
     $pdo = database();

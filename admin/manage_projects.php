@@ -99,14 +99,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         if ($errors === []) {
             if ($hasImageUpload) {
-                $uploadDir = dirname(__DIR__) . '/assets/images';
-                $fileName = 'project-' . bin2hex(random_bytes(8)) . '.' . $imageUploadExtension;
-                if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
-                    $errors[] = 'The project image folder could not be created.';
-                } elseif (!move_uploaded_file((string) $imageUpload['tmp_name'], $uploadDir . DIRECTORY_SEPARATOR . $fileName)) {
-                    $errors[] = 'The uploaded project image could not be saved.';
+                if (upload_storage_uses_cloudinary()) {
+                    try {
+                        $editing['project_image'] = upload_asset_to_cloudinary(
+                            (string) $imageUpload['tmp_name'],
+                            'portfolio/projects',
+                            'image'
+                        );
+                    } catch (RuntimeException $exception) {
+                        $errors[] = $exception->getMessage();
+                    }
                 } else {
-                    $editing['project_image'] = 'assets/images/' . $fileName;
+                    $uploadDir = dirname(__DIR__) . '/assets/images';
+                    $fileName = 'project-' . bin2hex(random_bytes(8)) . '.' . $imageUploadExtension;
+                    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+                        $errors[] = 'The project image folder could not be created.';
+                    } elseif (!move_uploaded_file((string) $imageUpload['tmp_name'], $uploadDir . DIRECTORY_SEPARATOR . $fileName)) {
+                        $errors[] = 'The uploaded project image could not be saved.';
+                    } else {
+                        $editing['project_image'] = 'assets/images/' . $fileName;
+                    }
                 }
             }
         }
@@ -187,7 +199,7 @@ admin_flash_message();
             <label>Technologies<input name="technologies" maxlength="500" placeholder="React, PHP, MySQL" value="<?= e((string) $editing['technologies']) ?>"><small>Separate tags with commas.</small></label>
             <input type="hidden" name="project_image" value="<?= e((string) $editing['project_image']) ?>">
             <?php if ($editing['project_image'] !== '' && admin_local_asset_is_valid((string) $editing['project_image'])): ?>
-                <div class="project-image-preview"><span>Current image</span><img src="../<?= e((string) $editing['project_image']) ?>" alt="Current project image preview"></div>
+                <div class="project-image-preview"><span>Current image</span><img src="<?= e(admin_asset_href((string) $editing['project_image'])) ?>" alt="Current project image preview"></div>
             <?php endif; ?>
             <label>Project image<input type="file" name="project_image_upload" accept="image/jpeg,image/png,image/webp,image/gif"><small>JPG, PNG, WebP, or GIF. Maximum 5 MB. <?= $editing['id'] !== '' ? 'Leave blank to keep the current image.' : 'Required for new projects.' ?></small></label>
             <label>GitHub URL<input type="url" name="github_url" value="<?= e((string) $editing['github_url']) ?>"></label>

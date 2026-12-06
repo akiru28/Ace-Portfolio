@@ -5,7 +5,7 @@ This project includes a React portfolio frontend in `client/` and a PHP/MySQL po
 ## Requirements
 - PHP 8.2+
 - XAMPP with Apache and MySQL/MariaDB
-- Composer (for the PHP mailer dependency)
+- Composer (for the PHP mailer and Cloudinary upload dependencies)
 - Node.js 18+ and npm (for the React client)
 - Internet connection for Google Fonts, Tailwind CDN, GSAP, and Lucide CDN
 
@@ -46,6 +46,21 @@ The contact form saves each message to `contact_messages` and sends an email not
 
 For Gmail, use an App Password rather than your regular account password. Google displays it with spaces; keep the full value quoted in `.env`, and the mailer removes those display spaces before SMTP authentication. Quote any other values containing spaces or special characters. Keep credentials private and never commit them. If SMTP is unavailable, the form still saves the message, displays a notification warning, and clears the submitted form to prevent accidental duplicates.
 
+## Deploy on Render with TiDB Cloud
+
+The project is configured as a Docker web service for Render. The supplied `render.yaml` uses Render's free web-service plan, which can sleep when idle and has an ephemeral filesystem. TiDB stores database content; Cloudinary stores files uploaded through admin and the guestbook so those files survive Render restarts and deploys.
+
+1. Push the project to a GitHub repository. Do not commit `.env` or any service credentials.
+2. Create a MySQL-compatible TiDB Cloud Starter or Essential instance. In TiDB's **Connect** dialog, select its public endpoint and copy the host, port, username, and password. Create `ace_portfolio_db` and import `database/schema.sql` into it. This initializes the schema and seed rows; it does not migrate your current XAMPP database content. Export the existing `ace_portfolio_db` data and migrate it to TiDB before launch. Add the Render service's outbound IP addresses to the TiDB public-endpoint IP access list.
+3. In TiDB's public connection settings, use the TLS connection. The Render configuration points PDO at the Debian system CA bundle and verifies the server certificate. If your TiDB tier provides a separate CA certificate, set `DB_SSL_CA` to that certificate's path instead.
+4. In Render, create a **Blueprint** from the GitHub repository (or create a Docker web service using the repository's `Dockerfile`). The service listens on Render's `PORT` and builds both the PHP app and React frontend.
+5. Add the TiDB values as Render environment variables: `DB_HOST`, `DB_PORT`, `DB_NAME=ace_portfolio_db`, `DB_USER`, and `DB_PASSWORD`. Copy the TiDB username exactly, including any required account prefix.
+6. Create a Cloudinary free account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in Render. The Blueprint sets `UPLOAD_STORAGE=cloudinary`. Cloudinary currently lists 25 monthly credits on its free plan; usage is quota-limited, so monitor it in the console. Project images, certificate PDFs, and guestbook avatars uploaded after deployment are public portfolio media and will be served from Cloudinary.
+7. Set the SMTP variables in Render (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, and optionally `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `CONTACT_TO_EMAIL`) to enable contact email notifications. Keep all credentials in Render's environment settings, not in source control.
+8. After the first successful deploy, visit `/admin/setup.php` once to create the admin account, then sign in at `/admin/`.
+
+The app's local XAMPP setup continues to store uploads under `assets/` by default. To use Cloudinary locally, set `UPLOAD_STORAGE=cloudinary` and the three Cloudinary credential variables in `.env`. TiDB Cloud Starter and Essential require TLS; local XAMPP can leave `DB_SSL_CA` empty.
+
 ## Project structure
 ```text
 Ace-Beralde-PHP-Portfolio/
@@ -84,14 +99,14 @@ Ace-Beralde-PHP-Portfolio/
 ## Editing your content
 - Use the protected admin pages to edit personal information, skills, projects, and experience. Changes are saved to the database and appear on the public pages; experience entries marked as work experience also appear in the resume preview.
 - Skills may have an optional proficiency value for admin reference; percentages are intentionally not displayed on the public site.
-- Photo and project images must already exist under `assets/images/`; the admin validates those paths and does not upload files.
+- The admin can upload project images. On local XAMPP, uploaded files are stored under `assets/images/`; with `UPLOAD_STORAGE=cloudinary`, they are stored in Cloudinary.
 - Replace the included resume file if it is not the current version you want to share.
 
 ## Contact form behavior
 The React contact form posts to `api/contact.php`, which validates and saves submissions to the `contact_messages` table, then emails the configured recipient through SMTP. The guestbook uses `api/get_comments.php` and `api/post_comment.php`; avatar uploads are limited to JPEG, PNG, GIF, or WEBP images up to 2 MB.
 
 ## Notes
-- No certificate or achievement dataset/API currently exists, so those portfolio tabs show an explanatory empty state rather than invented records. The tech-stack tab and project cards load from the existing skills and projects endpoints.
+- Certificate records and files are managed through the admin and loaded from the certificates API. The tech-stack tab and project cards load from the existing skills and projects endpoints.
 - Project entries without repository/demo URLs are shown without fake links.
 - Tailwind is loaded from its CDN for convenient XAMPP use. For an offline or production deployment, install/build Tailwind locally and replace the CDN script with the compiled stylesheet.
 - External font and animation CDNs require an internet connection. Scroll reveal falls back to IntersectionObserver if GSAP is unavailable.

@@ -56,14 +56,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $extension = strtolower(pathinfo($uploadName, PATHINFO_EXTENSION));
                     $baseName = pathinfo($uploadName, PATHINFO_FILENAME);
                     $safeName = preg_replace('/[^A-Za-z0-9._-]+/', '-', $baseName) ?: 'certificate';
-                    $fileName = $safeName . '-' . bin2hex(random_bytes(4)) . '.pdf';
-                    $uploadDir = dirname(__DIR__) . '/assets/certificates';
-                    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
-                        $errors[] = 'The certificate upload folder could not be created.';
-                    } elseif (!move_uploaded_file((string) $upload['tmp_name'], $uploadDir . DIRECTORY_SEPARATOR . $fileName)) {
-                        $errors[] = 'The uploaded certificate could not be saved.';
+                    if (upload_storage_uses_cloudinary()) {
+                        try {
+                            $editing['certificate_file'] = upload_asset_to_cloudinary(
+                                (string) $upload['tmp_name'],
+                                'portfolio/certificates',
+                                'raw'
+                            );
+                        } catch (RuntimeException $exception) {
+                            $errors[] = $exception->getMessage();
+                        }
                     } else {
-                        $editing['certificate_file'] = 'assets/certificates/' . $fileName;
+                        $fileName = $safeName . '-' . bin2hex(random_bytes(4)) . '.pdf';
+                        $uploadDir = dirname(__DIR__) . '/assets/certificates';
+                        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+                            $errors[] = 'The certificate upload folder could not be created.';
+                        } elseif (!move_uploaded_file((string) $upload['tmp_name'], $uploadDir . DIRECTORY_SEPARATOR . $fileName)) {
+                            $errors[] = 'The uploaded certificate could not be saved.';
+                        } else {
+                            $editing['certificate_file'] = 'assets/certificates/' . $fileName;
+                        }
                     }
                 }
             }
@@ -163,7 +175,7 @@ admin_flash_message();
             <label>Certificate title<input name="title" required maxlength="180" value="<?= e((string) $editing['title']) ?>"></label>
             <label>Issuer<input name="issuer" maxlength="180" value="<?= e((string) $editing['issuer']) ?>"></label>
             <label>Upload PDF<input type="file" name="certificate_upload" accept="application/pdf,.pdf"><small>Maximum 10 MB. Uploading replaces the existing path.</small></label>
-            <label>Certificate file path<input name="certificate_file" value="<?= e((string) $editing['certificate_file']) ?>"><small>Required when no PDF is uploaded. Existing files must be under assets/certificates/.</small></label>
+            <label>Certificate file path or URL<input name="certificate_file" value="<?= e((string) $editing['certificate_file']) ?>"><small>Required when no PDF is uploaded. Use an existing PDF under assets/certificates/ or a Cloudinary PDF URL.</small></label>
             <label>Display order<input type="number" name="sort_order" min="0" max="9999" step="1" value="<?= e((string) $editing['sort_order']) ?>"></label>
             <div class="form-actions"><button class="admin-button" type="submit"><?= $editing['id'] !== '' ? 'Save certificate' : 'Add certificate' ?></button><?php if ($editing['id'] !== ''): ?><a class="admin-button admin-button-quiet" href="manage_certificates.php">Cancel</a><?php endif; ?></div>
         </form>
@@ -174,7 +186,7 @@ admin_flash_message();
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Certificate</th><th>Issuer</th><th>Actions</th></tr></thead><tbody>
             <?php foreach ($certificates as $certificate): ?>
                 <tr><td><strong><?= e((string) $certificate['title']) ?></strong><small><?= e((string) $certificate['certificate_file']) ?></small></td><td><span class="admin-pill"><?= e((string) $certificate['issuer']) ?></span></td><td class="table-actions">
-                    <a class="admin-text-link" href="../<?= e((string) $certificate['certificate_file']) ?>" target="_blank" rel="noopener noreferrer">View</a>
+                    <a class="admin-text-link" href="<?= e(admin_asset_href((string) $certificate['certificate_file'])) ?>" target="_blank" rel="noopener noreferrer">View</a>
                     <a class="admin-text-link" href="manage_certificates.php?edit=<?= e((string) $certificate['id']) ?>">Edit</a>
                     <form method="post" action="manage_certificates.php" onsubmit="return confirm('Delete this certificate?');"><?= admin_csrf_field() ?><input type="hidden" name="id" value="<?= e((string) $certificate['id']) ?>"><input type="hidden" name="action" value="delete"><button class="admin-delete" type="submit">Delete</button></form>
                 </td></tr>

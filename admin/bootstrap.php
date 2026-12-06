@@ -3,13 +3,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/cloudinary_storage.php';
 
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 session_set_cookie_params([
     'lifetime' => 0,
     'path' => '/',
-    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https',
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
@@ -74,6 +76,10 @@ function admin_local_asset_is_valid(string $path, bool $required = true): bool
         return !$required;
     }
 
+    if (admin_cloudinary_asset_is_valid($path, 'image')) {
+        return true;
+    }
+
     return preg_match('#^assets/images/[A-Za-z0-9._/-]+$#', $path) === 1
         && !str_contains($path, '..')
         && is_file(__DIR__ . '/../' . $path);
@@ -85,15 +91,57 @@ function admin_certificate_file_is_valid(string $path, bool $required = true): b
         return !$required;
     }
 
+    if (admin_cloudinary_asset_is_valid($path, 'raw')) {
+        return true;
+    }
+
     return preg_match('#^assets/certificates/[A-Za-z0-9._() /-]+\.pdf$#i', $path) === 1
         && !str_contains($path, '..')
         && is_file(__DIR__ . '/../' . $path);
+}
+
+function admin_cloudinary_asset_is_valid(string $url, string $resourceType): bool
+{
+    if (!in_array($resourceType, ['image', 'raw'], true)) {
+        return false;
+    }
+
+    $cloudName = trim((string) (getenv('CLOUDINARY_CLOUD_NAME') ?: ''));
+    $parts = parse_url($url);
+
+    return $cloudName !== ''
+        && is_array($parts)
+        && ($parts['scheme'] ?? '') === 'https'
+        && ($parts['host'] ?? '') === 'res.cloudinary.com'
+        && str_starts_with(
+            (string) ($parts['path'] ?? ''),
+            '/' . $cloudName . '/' . $resourceType . '/upload/'
+        );
+}
+
+function admin_asset_href(string $path): string
+{
+    if (
+        admin_cloudinary_asset_is_valid($path, 'image')
+        || admin_cloudinary_asset_is_valid($path, 'raw')
+    ) {
+        return $path;
+    }
+
+    return '../' . $path;
 }
 
 function admin_document_asset_is_valid(string $path, bool $required = true): bool
 {
     if ($path === '') {
         return !$required;
+    }
+
+    if (
+        admin_cloudinary_asset_is_valid($path, 'image')
+        || admin_cloudinary_asset_is_valid($path, 'raw')
+    ) {
+        return true;
     }
 
     return preg_match('#^assets/(images|certificates|documents)/[A-Za-z0-9._() /-]+\.[A-Za-z0-9]+$#i', $path) === 1

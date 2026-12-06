@@ -24,11 +24,23 @@ function database(): PDO
         $name
     );
 
-    $connection = new PDO($dsn, $username, $password === false ? '' : $password, [
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    ];
+
+    $sslCa = getenv('DB_SSL_CA');
+    if ($sslCa !== false && $sslCa !== '') {
+        if (!is_file($sslCa)) {
+            throw new RuntimeException('The configured database CA certificate file does not exist.');
+        }
+
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
+
+    $connection = new PDO($dsn, $username, $password === false ? '' : $password, $options);
 
     $connection->exec(
         'CREATE TABLE IF NOT EXISTS certificates (
