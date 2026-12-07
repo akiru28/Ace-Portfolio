@@ -12,7 +12,7 @@ const SOCIAL_ICONS = {
   Instagram: Instagram,
 }
 
-const ROLES = ['Matulog', 'Magkape', 'Mag Milktea', 'Wala Lang']
+const DEFAULT_ROLES = ['Matulog', 'Magkape', 'Mag Milktea', 'Wala Lang']
 const INSTITUTION = 'Camarines Sur Polytechnic Colleges'
 
 export default function Hero({ theme, onReady }) {
@@ -74,6 +74,9 @@ export default function Hero({ theme, onReady }) {
   const role = apiRole && apiRole.toLowerCase() !== INSTITUTION.toLowerCase()
     ? apiRole
     : 'Full-Stack Developer'
+  const roles = Array.isArray(data.site_content?.hero_roles) && data.site_content.hero_roles.length
+    ? data.site_content.hero_roles
+    : DEFAULT_ROLES
 
   return (
     <section id='home' className='relative min-h-screen overflow-hidden bg-gradient-to-br from-sky-50 via-white to-violet-50 pb-20 pt-28 dark:from-slate-950 dark:via-slate-950 dark:to-indigo-950'>
@@ -85,10 +88,12 @@ export default function Hero({ theme, onReady }) {
       <div className='pointer-events-none relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8'>
         <div className='grid lg:grid-cols-2 gap-12 items-center'>
           <div className='pointer-events-auto'>
-            <p className='mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-500/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.18em] text-emerald-800 dark:border-emerald-300/20 dark:bg-emerald-300/10 dark:text-emerald-200'>
-              <span className='h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.45)] dark:bg-emerald-300' />
-              Available for opportunities
-            </p>
+            {data.site_content?.availability_text && (
+              <p className='mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-500/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.18em] text-emerald-800 dark:border-emerald-300/20 dark:bg-emerald-300/10 dark:text-emerald-200'>
+                <span className='h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,.45)] dark:bg-emerald-300' />
+                {data.site_content.availability_text}
+              </p>
+            )}
 
             <motion.h1
               initial={{ opacity: 0, y: 10 }}
@@ -103,7 +108,7 @@ export default function Hero({ theme, onReady }) {
             <p className='mb-5 flex min-h-6 items-center gap-2 font-mono text-sm text-slate-700'>
               <span className='text-sky-700'>&gt;_</span>
               <RotatingText
-                texts={ROLES}
+                texts={roles}
                 splitBy=' '
                 effect='flip'
                 staggerDuration={0.035}

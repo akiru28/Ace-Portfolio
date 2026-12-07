@@ -100,7 +100,9 @@ export default function Contact({ onReady }) {
       if (!postedComment || typeof postedComment.id === 'undefined') {
         throw new Error('Comments API returned an invalid response.')
       }
-      setComments((current) => [postedComment, ...current])
+      if (postedComment.is_approved === true) {
+        setComments((current) => [postedComment, ...current])
+      }
       setNewComment(EMPTY_COMMENT)
       setCommentStatus({ type: 'success', text: res.data?.message || 'Comment posted.' })
     } catch (error) {
@@ -194,7 +196,7 @@ export default function Contact({ onReady }) {
                 <textarea value={newComment.message} onChange={(event) => setNewComment((current) => ({ ...current, message: event.target.value }))} rows={3} placeholder='Write a message...' required minLength={3} maxLength={1000} className='form-input resize-y' />
               </Field>
               <div className='flex flex-wrap items-center justify-between gap-3'>
-                <p className='text-[10px] text-slate-600'>Keep it kind. Images up to 2 MB.</p>
+                <p className='text-[10px] text-slate-600'>Keep it kind. Images up to 2 MB. Messages appear after approval.</p>
                 <button type='submit' disabled={commentSubmitting} className='inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2.5 text-xs text-violet-700 transition hover:border-violet-300 hover:bg-violet-50 disabled:cursor-wait disabled:opacity-60'>
                   {commentSubmitting ? 'Posting...' : 'Post message'} <ArrowUpRight className='h-3.5 w-3.5' />
                 </button>

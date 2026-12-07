@@ -67,6 +67,70 @@ function database(): PDO
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
+    $connection->exec(
+        'CREATE TABLE IF NOT EXISTS achievements (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(180) NOT NULL,
+            category VARCHAR(100) NOT NULL DEFAULT "",
+            issuer VARCHAR(180) NOT NULL DEFAULT "",
+            achievement_date VARCHAR(80) NOT NULL DEFAULT "",
+            description TEXT NOT NULL,
+            achievement_link VARCHAR(255) NOT NULL DEFAULT "",
+            sort_order INT NOT NULL DEFAULT 0,
+            is_published TINYINT UNSIGNED NOT NULL DEFAULT 1,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_achievements_identity (title, issuer, achievement_date),
+            INDEX idx_achievements_public_order (is_published, sort_order, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+
+    $connection->exec(
+        'CREATE TABLE IF NOT EXISTS resume_content (
+            id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+            summary TEXT NOT NULL,
+            coursework TEXT NOT NULL,
+            education_achievements TEXT NOT NULL,
+            skills TEXT NOT NULL,
+            languages TEXT NOT NULL,
+            hobbies TEXT NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $connection->exec(
+        'INSERT IGNORE INTO resume_content
+            (id, summary, coursework, education_achievements, skills, languages, hobbies)
+         VALUES
+            (1,
+             "A motivated 3rd-year Bachelor of Science in Information Technology student at Camarines Sur Polytechnic Colleges, College of Computer Studies. Adaptable and hardworking, with a strong sense of responsibility and a willingness to learn. Eager to gain professional experience, apply academic knowledge to practical work, and contribute reliably to a team.",
+             "Information Assurance\nCyber Security\nIT Security and Management\nPlatform Security\nWeb Application Development\nWeb Systems and Technologies\nInformation Management",
+             "High Honors\nBest in CCS\nBest in Work Immersion",
+             "Continuous Learning\nCommunication\nTeamwork & Collaboration\nAdaptability & Flexibility\nPositive attitude\nBasic AI Readiness\nVideo editing\nProficient in Microsoft Word",
+             "Filipino (Native) - C1\nEnglish (Conversation) - B2",
+             "Watching anime\nListening to music\nOnline games\nJogging\nWatching reels\nLearning tech and coding\nPlaying Guitar")'
+    );
+
+    $connection->exec(
+        'CREATE TABLE IF NOT EXISTS site_content (
+            id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+            availability_text VARCHAR(120) NOT NULL DEFAULT "",
+            hero_roles TEXT NOT NULL,
+            spotify_playlist_url VARCHAR(255) NOT NULL DEFAULT "",
+            about_badge VARCHAR(100) NOT NULL DEFAULT "",
+            about_tagline VARCHAR(150) NOT NULL DEFAULT "",
+            about_role VARCHAR(100) NOT NULL DEFAULT "",
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $connection->exec(
+        'INSERT IGNORE INTO site_content
+            (id, availability_text, hero_roles, spotify_playlist_url, about_badge, about_tagline, about_role)
+         VALUES
+            (1, "Available for opportunities", "Matulog\nMagkape\nMag Milktea\nWala Lang",
+             "https://open.spotify.com/playlist/0XMH8woVDOeQMGIp5jrjSD",
+             "Digital craftsman", "Design · Code · Iterate", "Full-stack developer")'
+    );
+
     $seedCertificates = [
         ['Junior Philippine Computer Society Membership', 'JPCS - CSPC Chapter', 'assets/certificates/JPCS_Certificate.pdf', 1],
         ['Cybersecurity Fundamentals', 'Certificate', 'assets/certificates/Midterm_LT1_Beralde_Ace.pdf', 2],

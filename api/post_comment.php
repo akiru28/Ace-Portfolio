@@ -75,7 +75,7 @@ try {
 
     $pdo = database();
     $statement = $pdo->prepare(
-        'INSERT INTO comments (name, message, avatar, is_approved) VALUES (:name, :message, :avatar, 1)'
+        'INSERT INTO comments (name, message, avatar, is_approved) VALUES (:name, :message, :avatar, 0)'
     );
     $statement->execute([
         'name' => $name,
@@ -100,7 +100,8 @@ try {
         'message' => (string) $comment['message'],
         'avatar' => (string) ($comment['avatar'] ?? ''),
         'created_at' => (string) $comment['created_at'],
-    ], 'Comment posted successfully.');
+        'is_approved' => false,
+    ], 'Your guestbook message was submitted and is waiting for approval.');
 } catch (Throwable $e) {
     if ($storedAvatarPath !== null && is_file($storedAvatarPath)) {
         unlink($storedAvatarPath);

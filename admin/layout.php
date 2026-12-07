@@ -74,6 +74,17 @@ function admin_header(string $title): void
                     <a class="<?= e(active_page('manage_projects.php')) ?>" href="manage_projects.php">Projects</a>
                     <a class="<?= e(active_page('manage_experience.php')) ?>" href="manage_experience.php">Experience</a>
                     <a class="<?= e(active_page('manage_certificates.php')) ?>" href="manage_certificates.php">Certificates</a>
+                    <details class="admin-more-menu" <?= in_array(basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')), ['manage_achievements.php', 'manage_contact_messages.php', 'manage_comments.php', 'manage_resume.php', 'manage_site_content.php', 'change_password.php'], true) ? 'open' : '' ?>>
+                        <summary class="<?= in_array(basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')), ['manage_achievements.php', 'manage_contact_messages.php', 'manage_comments.php', 'manage_resume.php', 'manage_site_content.php', 'change_password.php'], true) ? 'is-current' : '' ?>">More</summary>
+                        <div class="admin-more-links">
+                            <a class="<?= e(active_page('manage_achievements.php')) ?>" href="manage_achievements.php">Achievements</a>
+                            <a class="<?= e(active_page('manage_contact_messages.php')) ?>" href="manage_contact_messages.php">Contact inbox</a>
+                            <a class="<?= e(active_page('manage_comments.php')) ?>" href="manage_comments.php">Guestbook</a>
+                            <a class="<?= e(active_page('manage_resume.php')) ?>" href="manage_resume.php">Resume content</a>
+                            <a class="<?= e(active_page('manage_site_content.php')) ?>" href="manage_site_content.php">Homepage content</a>
+                            <a class="<?= e(active_page('change_password.php')) ?>" href="change_password.php">Change password</a>
+                        </div>
+                    </details>
                     <a class="admin-public-link" href="<?= e($portfolioUrl) ?>" target="_blank" rel="noopener noreferrer">View site ↗</a>
                     <form action="logout.php" method="post">
                         <?= admin_csrf_field() ?>

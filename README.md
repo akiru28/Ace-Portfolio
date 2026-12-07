@@ -30,6 +30,7 @@ For cross-origin deployments, set `CORS_ALLOWED_ORIGINS` on PHP to a comma-separ
 
 The existing `portfolio_db` database is not used or modified. `ace_portfolio_db` is the app's default so existing database content remains untouched.
 If you already imported an earlier version of this project's schema, import the updated `database/schema.sql` again to create the guestbook and contact-message tables; the table statements use `IF NOT EXISTS`.
+For an existing database, run `database/migrations/20260420_admin_management.sql` once in phpMyAdmin or TiDB's SQL editor. It adds admin content tables, supplies editable resume/homepage defaults and initial resume/achievement entries without replacing existing rows, and sets new guestbook posts to pending approval.
 
 ### Environment configuration
 Copy `.env.example` to `.env` and set the values for your environment. The local XAMPP database defaults are `127.0.0.1:3306`, database `ace_portfolio_db`, username `root`, and an empty password. Keep `.env` private; it is ignored by Git and blocked from Apache requests. The loader reads `.env` on each PHP request, so no restart is needed for file changes. Restart Apache/PHP-FPM after changing process-level environment settings. If using Nginx, keep `.env` outside the public document root or configure Nginx to deny access to dotfiles.
@@ -76,7 +77,9 @@ Ace-Beralde-PHP-Portfolio/
 │   ├── dashboard.php
 │   └── manage_*.php
 ├── database/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── migrations/
+│       └── 20260420_admin_management.sql
 ├── includes/
 │   ├── db.php
 │   ├── data.php
@@ -100,16 +103,18 @@ Ace-Beralde-PHP-Portfolio/
 ```
 
 ## Editing your content
-- Use the protected admin pages to edit personal information, skills, projects, and experience. Changes are saved to the database and appear on the public pages; experience entries marked as work experience also appear in the resume preview.
+- Use the protected admin pages to edit personal information, homepage content, resume sections, skills, projects, experience, certificates, and achievements. Changes are saved to the database and appear on the public pages; education/work experience entries are also used in the resume preview.
 - Skills may have an optional proficiency value for admin reference; percentages are intentionally not displayed on the public site.
-- The admin can upload project images. On local XAMPP, uploaded files are stored under `assets/images/`; with `UPLOAD_STORAGE=cloudinary`, they are stored in Cloudinary.
+- The admin can upload profile and project images. On local XAMPP, uploaded files are stored under `assets/images/`; with `UPLOAD_STORAGE=cloudinary`, they are stored in Cloudinary.
+- The admin inbox supports searching, pagination, read/unread status, and email replies. Guestbook posts remain hidden until approved in the admin.
+- Change the admin password through **More → Change password** after signing in.
 - Replace the included resume file if it is not the current version you want to share.
 
 ## Contact form behavior
-The React contact form posts to `api/contact.php`, which validates and saves submissions to the `contact_messages` table, then emails the configured recipient through Resend's HTTPS API or SMTP. The guestbook uses `api/get_comments.php` and `api/post_comment.php`; avatar uploads are limited to JPEG, PNG, GIF, or WEBP images up to 2 MB.
+The React contact form posts to `api/contact.php`, which validates and saves submissions to the `contact_messages` table, then emails the configured recipient through Resend's HTTPS API or SMTP. The guestbook uses `api/get_comments.php` and `api/post_comment.php`; new posts are held for admin approval before appearing publicly. Avatar uploads are limited to JPEG, PNG, GIF, or WEBP images up to 2 MB.
 
 ## Notes
-- Certificate records and files are managed through the admin and loaded from the certificates API. The tech-stack tab and project cards load from the existing skills and projects endpoints.
+- Certificate records and files are managed through the admin and loaded from the certificates API. Achievements, tech-stack entries, and project cards are loaded from their respective APIs.
 - Project entries without repository/demo URLs are shown without fake links.
 - Tailwind is loaded from its CDN for convenient XAMPP use. For an offline or production deployment, install/build Tailwind locally and replace the CDN script with the compiled stylesheet.
 - External font and animation CDNs require an internet connection. Scroll reveal falls back to IntersectionObserver if GSAP is unavailable.

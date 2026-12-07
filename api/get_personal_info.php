@@ -11,6 +11,11 @@ try {
         jsonError(404, 'Personal info not found');
     }
 
+    $siteContent = $pdo->query('SELECT * FROM site_content WHERE id = 1')->fetch();
+    if ($siteContent === false) {
+        throw new RuntimeException('Site content settings are missing.');
+    }
+
     $socials = array_filter([
         'Facebook'  => (string) ($row['social_facebook']  ?? ''),
         'GitHub'    => (string) ($row['social_github']    ?? ''),
@@ -41,6 +46,14 @@ try {
             ['label' => 'Years Learning',  'value' => (string) $row['stat_years']],
             ['label' => 'Projects',        'value' => (string) $row['stat_projects']],
             ['label' => 'Technologies',    'value' => (string) $row['stat_technologies']],
+        ],
+        'site_content'   => [
+            'availability_text' => (string) $siteContent['availability_text'],
+            'hero_roles' => array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $siteContent['hero_roles']) ?: []))),
+            'spotify_playlist_url' => (string) $siteContent['spotify_playlist_url'],
+            'about_badge' => (string) $siteContent['about_badge'],
+            'about_tagline' => (string) $siteContent['about_tagline'],
+            'about_role' => (string) $siteContent['about_role'],
         ],
         'updated_at'     => (string) $row['updated_at'],
     ]);

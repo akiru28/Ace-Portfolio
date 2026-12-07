@@ -7,13 +7,14 @@ import api, { getAssetUrl } from '../../api'
 export default function About({ onReady }) {
   const [data, setData] = useState(null)
   const [timeline, setTimeline] = useState([])
+  const [certificateCount, setCertificateCount] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
 
-    Promise.allSettled([api.getPersonalInfo(), api.getExperience()])
-      .then(([personalResult, experienceResult]) => {
+    Promise.allSettled([api.getPersonalInfo(), api.getExperience(), api.getCertificates()])
+      .then(([personalResult, experienceResult, certificatesResult]) => {
         if (!active) return
 
         if (personalResult.status === 'fulfilled') {
@@ -26,6 +27,13 @@ export default function About({ onReady }) {
           setTimeline(experienceResult.value.data?.data || [])
         } else {
           console.error('Failed to load experience timeline', experienceResult.reason)
+        }
+
+        if (certificatesResult.status === 'fulfilled') {
+          const certificates = certificatesResult.value.data?.data
+          setCertificateCount(Array.isArray(certificates) ? certificates.length : 0)
+        } else {
+          console.error('Failed to load certificate count', certificatesResult.reason)
         }
       })
       .finally(() => {
@@ -62,6 +70,9 @@ export default function About({ onReady }) {
   const experience = timeline.filter((item) => item.type !== 'education')
   const projectCount = data.stats?.find((stat) => stat.label?.toLowerCase().includes('project'))?.value || '—'
   const experienceCount = experience.length ? `${experience.length}` : '—'
+  const siteContent = data.site_content || {}
+  const spotifyId = siteContent.spotify_playlist_url?.match(/^https:\/\/open\.spotify\.com\/playlist\/([A-Za-z0-9]+)(?:\?.*)?$/)?.[1]
+  const spotifyEmbedUrl = spotifyId ? `https://open.spotify.com/embed/playlist/${spotifyId}?utm_source=generator` : ''
 
   return (
     <section id='about' className='section-shell relative overflow-hidden py-24 sm:py-32'>
@@ -79,7 +90,7 @@ export default function About({ onReady }) {
           <div className='space-y-8'>
             <div className='grid grid-cols-3 gap-3'>
               <StatCard value={projectCount} label='Projects' />
-              <StatCard value='—' label='Certificates' />
+              <StatCard value={certificateCount === null ? '—' : String(certificateCount)} label='Certificates' />
               <StatCard value={experienceCount} label='Experience' />
             </div>
 
@@ -99,13 +110,13 @@ export default function About({ onReady }) {
                   )}
                   <div className='absolute inset-0 bg-gradient-to-t from-[#06090f] via-[#06090f]/5 to-black/10' />
                   <div className='absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[.16em] text-slate-200 backdrop-blur-md'>
-                    <span className='h-1.5 w-1.5 rounded-full bg-cyan-200' /> Digital craftsman
+                    <span className='h-1.5 w-1.5 rounded-full bg-cyan-200' /> {siteContent.about_badge || 'Digital craftsman'}
                   </div>
                   <div className='absolute inset-x-5 bottom-5'>
-                    <p className='font-mono text-[9px] uppercase tracking-[.2em] text-cyan-100/80'>Design · Code · Iterate</p>
+                    <p className='font-mono text-[9px] uppercase tracking-[.2em] text-cyan-100/80'>{siteContent.about_tagline || 'Design · Code · Iterate'}</p>
                     <h3 className='mt-2 font-display text-3xl font-semibold tracking-[-.05em] text-white'>{data.full_name}</h3>
                     <div className='mt-4 flex items-center justify-between border-t border-white/20 pt-3'>
-                      <span className='text-xs text-slate-300'>Full-stack developer</span>
+                      <span className='text-xs text-slate-300'>{siteContent.about_role || 'Full-stack developer'}</span>
                       <Code2 className='h-4 w-4 text-cyan-100' />
                     </div>
                   </div>
@@ -118,7 +129,7 @@ export default function About({ onReady }) {
               <span>{data.location}</span>
             </div>
 
-            <div className='rounded-2xl border border-sky-200/80 bg-white/80 p-5 shadow-[0_18px_45px_-35px_rgba(53,78,130,.35)]'>
+            {spotifyEmbedUrl && <div className='rounded-2xl border border-sky-200/80 bg-white/80 p-5 shadow-[0_18px_45px_-35px_rgba(53,78,130,.35)]'>
               <div className='mb-4 flex items-center justify-between'>
                 <div>
                   <p className='font-medium text-slate-900'>Spotify picks</p>
@@ -128,14 +139,14 @@ export default function About({ onReady }) {
               </div>
               <iframe
                 title='Spotify music player'
-                src='https://open.spotify.com/embed/playlist/0XMH8woVDOeQMGIp5jrjSD?utm_source=generator'
+                src={spotifyEmbedUrl}
                 width='100%'
                 height='152'
                 allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
                 loading='lazy'
                 className='rounded-xl'
               />
-            </div>
+            </div>}
           </div>
 
           <div className='space-y-10'>

@@ -4,6 +4,6 @@ CREATE TABLE IF NOT EXISTS comments (
     message TEXT NOT NULL,
     avatar VARCHAR(255) NULL DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    is_approved TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    is_approved TINYINT UNSIGNED NOT NULL DEFAULT 0,
     INDEX idx_comments_created (created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

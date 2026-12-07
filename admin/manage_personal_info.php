@@ -40,13 +40,77 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
     }
     foreach (['profile_image', 'about_image'] as $field) {
-        if (!admin_local_asset_is_valid($data[$field])) {
+        $uploadKey = $field . '_upload';
+        $upload = $_FILES[$uploadKey] ?? null;
+        $hasUpload = is_array($upload) && ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        if (!$hasUpload && !admin_local_asset_is_valid($data[$field], false)) {
             $errors[] = 'Profile photo paths must point to an existing file inside assets/images/.';
             break;
         }
     }
     if (!admin_document_asset_is_valid($data['resume_path'], false)) {
         $errors[] = 'Resume path must be blank or point to an existing file inside assets/images/, assets/certificates/, or assets/documents/.';
+    }
+
+    if ($errors === []) {
+        $imageTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/gif' => 'gif',
+        ];
+        foreach (['profile_image', 'about_image'] as $field) {
+            $upload = $_FILES[$field . '_upload'] ?? null;
+            if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if (($upload['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+                $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' upload failed.';
+                continue;
+            }
+            if (($upload['size'] ?? 0) > 5 * 1024 * 1024) {
+                $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' must be 5 MB or smaller.';
+                continue;
+            }
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file((string) $upload['tmp_name']);
+            $imageInfo = @getimagesize((string) $upload['tmp_name']);
+            if (!isset($imageTypes[$mime]) || $imageInfo === false || $imageInfo['mime'] !== $mime) {
+                $errors[] = 'Use a valid JPG, PNG, WebP, or GIF image for ' . str_replace('_', ' ', $field) . '.';
+            }
+        }
+    }
+
+    if ($errors === []) {
+        foreach (['profile_image', 'about_image'] as $field) {
+            $upload = $_FILES[$field . '_upload'] ?? null;
+            if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if (upload_storage_uses_cloudinary()) {
+                try {
+                    $data[$field] = upload_asset_to_cloudinary(
+                        (string) $upload['tmp_name'],
+                        'portfolio/profile',
+                        'image'
+                    );
+                } catch (RuntimeException $exception) {
+                    $errors[] = $exception->getMessage();
+                }
+            } else {
+                $uploadDir = dirname(__DIR__) . '/assets/images/profile';
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mime = $finfo->file((string) $upload['tmp_name']);
+                $fileName = 'profile-' . bin2hex(random_bytes(8)) . '.' . $imageTypes[$mime];
+                if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
+                    $errors[] = 'The profile image folder could not be created.';
+                } elseif (!move_uploaded_file((string) $upload['tmp_name'], $uploadDir . DIRECTORY_SEPARATOR . $fileName)) {
+                    $errors[] = 'The uploaded profile image could not be saved.';
+                } else {
+                    $data[$field] = 'assets/images/profile/' . $fileName;
+                }
+            }
+        }
     }
 
     if ($errors === []) {
@@ -80,7 +144,7 @@ admin_flash_message();
     <p class="admin-muted">Update your bio, contact details, photos, and social links.</p>
 </section>
 <?php if ($errors !== []): ?><div class="notice-error admin-notice" role="alert"><?php foreach ($errors as $error): ?><p><?= e($error) ?></p><?php endforeach; ?></div><?php endif; ?>
-<form class="admin-panel admin-form admin-content-form" method="post" action="manage_personal_info.php">
+<form class="admin-panel admin-form admin-content-form" method="post" enctype="multipart/form-data" action="manage_personal_info.php">
     <?= admin_csrf_field() ?>
     <h2 class="form-section-title">Identity &amp; contact</h2>
     <div class="form-grid">
@@ -102,8 +166,8 @@ admin_flash_message();
     </div>
     <h2 class="form-section-title">Images &amp; resume</h2>
     <div class="form-grid">
-        <label>Hero photo path<input name="profile_image" required value="<?= e((string) $data['profile_image']) ?>"><small>Use an existing path under assets/images/.</small></label>
-        <label>About photo path<input name="about_image" required value="<?= e((string) $data['about_image']) ?>"><small>Use an existing path under assets/images/.</small></label>
+        <label>Hero photo<input type="file" name="profile_image_upload" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="profile_image" value="<?= e((string) $data['profile_image']) ?>"><small>Current: <?= e((string) $data['profile_image']) ?> · JPG, PNG, WebP, or GIF up to 5 MB.</small></label>
+        <label>About photo<input type="file" name="about_image_upload" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="about_image" value="<?= e((string) $data['about_image']) ?>"><small>Current: <?= e((string) $data['about_image']) ?> · JPG, PNG, WebP, or GIF up to 5 MB.</small></label>
         <label class="form-span">Resume document path<input name="resume_path" value="<?= e((string) $data['resume_path']) ?>"><small>Leave blank to hide the resume link, or use an existing file under assets/images/, assets/certificates/, or assets/documents/.</small></label>
     </div>
     <h2 class="form-section-title">Social links &amp; profile stats</h2>

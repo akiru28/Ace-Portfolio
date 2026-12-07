@@ -16,6 +16,7 @@ export default function Portfolio({ onReady }) {
   const [projects, setProjects] = useState([])
   const [skills, setSkills] = useState([])
   const [certificates, setCertificates] = useState([])
+  const [achievements, setAchievements] = useState([])
   const [activeTab, setActiveTab] = useState('projects')
   const [selectedProject, setSelectedProject] = useState(null)
   const [selectedCertificate, setSelectedCertificate] = useState(null)
@@ -25,8 +26,8 @@ export default function Portfolio({ onReady }) {
   useEffect(() => {
     let active = true
 
-    Promise.allSettled([api.getProjects(), api.getSkills(), api.getCertificates()])
-      .then(([projectsResult, skillsResult, certificatesResult]) => {
+    Promise.allSettled([api.getProjects(), api.getSkills(), api.getCertificates(), api.getAchievements()])
+      .then(([projectsResult, skillsResult, certificatesResult, achievementsResult]) => {
         if (!active) return
 
         if (projectsResult.status === 'fulfilled') {
@@ -46,6 +47,12 @@ export default function Portfolio({ onReady }) {
           setCertificates(Array.isArray(certificatesResult.value.data?.data) ? certificatesResult.value.data.data : [])
         } else {
           console.error('Failed to load certificates', certificatesResult.reason)
+        }
+
+        if (achievementsResult.status === 'fulfilled') {
+          setAchievements(Array.isArray(achievementsResult.value.data?.data) ? achievementsResult.value.data.data : [])
+        } else {
+          console.error('Failed to load achievements', achievementsResult.reason)
         }
       })
       .finally(() => {
@@ -199,7 +206,29 @@ export default function Portfolio({ onReady }) {
                 )
               )}
               {activeTab === 'achievements' && (
-                <EmptyState icon={Layers3} title='Achievements' description='Achievement records are not available in the current PHP API yet.' />
+                achievements.length ? (
+                  <div className='grid gap-5 md:grid-cols-2 lg:grid-cols-3'>
+                    {achievements.map((achievement) => (
+                      <article key={achievement.id} className='rounded-2xl border border-sky-200/80 bg-white/85 p-5 shadow-[0_18px_45px_-35px_rgba(53,78,130,.35)]'>
+                        <div className='mb-4 flex items-start justify-between gap-3'>
+                          <span className='flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-700'><Layers3 className='h-4 w-4' /></span>
+                          {achievement.date && <span className='font-mono text-[10px] text-slate-500'>{achievement.date}</span>}
+                        </div>
+                        {achievement.category && <p className='mb-2 font-mono text-[9px] uppercase tracking-wider text-violet-700'>{achievement.category}</p>}
+                        <h3 className='font-display text-sm font-semibold text-slate-900'>{achievement.title}</h3>
+                        {achievement.issuer && <p className='mt-1 text-xs text-slate-600'>{achievement.issuer}</p>}
+                        {achievement.description && <p className='mt-3 text-xs leading-6 text-slate-600'>{achievement.description}</p>}
+                        {achievement.link && (
+                          <a href={achievement.link} target='_blank' rel='noopener noreferrer' className='mt-4 inline-flex items-center gap-1.5 text-xs text-violet-700 transition hover:text-violet-900'>
+                            View details <ExternalLink className='h-3.5 w-3.5' />
+                          </a>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState icon={Layers3} title='Achievements' description='Achievements added through the admin panel will appear here.' />
+                )
               )}
               {activeTab === 'tech-stack' && (
                 skills.length ? (
