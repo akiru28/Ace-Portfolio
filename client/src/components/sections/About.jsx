@@ -71,6 +71,9 @@ export default function About({ onReady }) {
   const projectCount = data.stats?.find((stat) => stat.label?.toLowerCase().includes('project'))?.value || '—'
   const experienceCount = experience.length ? `${experience.length}` : '—'
   const siteContent = data.site_content || {}
+  const aboutHeading = siteContent.about_heading || 'Curious by nature.'
+  const aboutHeadingAccent = siteContent.about_heading_accent || 'Builder by choice.'
+  const aboutDescription = siteContent.about_description || 'A little about the person, process, and learning journey behind the work.'
   const spotifyId = siteContent.spotify_playlist_url?.match(/^https:\/\/open\.spotify\.com\/playlist\/([A-Za-z0-9]+)(?:\?.*)?$/)?.[1]
   const spotifyEmbedUrl = spotifyId ? `https://open.spotify.com/embed/playlist/${spotifyId}?utm_source=generator` : ''
 
@@ -81,9 +84,9 @@ export default function About({ onReady }) {
         <div className='mb-14 grid gap-5 md:grid-cols-[1fr_auto] md:items-end'>
           <div>
             <p className='section-kicker'>01 / About</p>
-            <h2 className='section-title'>Curious by nature.<br /><span className='text-slate-500'>Builder by choice.</span></h2>
+            <h2 className='section-title'>{aboutHeading}<br /><span className='text-slate-500'>{aboutHeadingAccent}</span></h2>
           </div>
-          <p className='max-w-sm text-sm leading-7 text-slate-600'>A little about the person, process, and learning journey behind the work.</p>
+          <p className='max-w-sm text-sm leading-7 text-slate-600'>{aboutDescription}</p>
         </div>
 
         <div className='grid gap-14 lg:grid-cols-[.9fr_1.1fr] lg:gap-20'>
@@ -117,7 +120,7 @@ export default function About({ onReady }) {
                     <h3 className='mt-2 font-display text-3xl font-semibold tracking-[-.05em] text-white'>{data.full_name}</h3>
                     <div className='mt-4 flex items-center justify-between border-t border-white/20 pt-3'>
                       <span className='text-xs text-slate-300'>{siteContent.about_role || 'Full-stack developer'}</span>
-                      <Code2 className='h-4 w-4 text-cyan-100' />
+                      <span className='icon-badge icon-badge--glass flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-cyan-100'><Code2 className='h-4 w-4' /></span>
                     </div>
                   </div>
                 </div>
@@ -125,7 +128,7 @@ export default function About({ onReady }) {
             </motion.div>
 
             <div className='flex items-start gap-2 text-xs text-slate-600'>
-              <MapPin className='mt-0.5 h-4 w-4 shrink-0 text-violet-600' />
+              <span className='icon-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 text-violet-700'><MapPin className='h-4 w-4' /></span>
               <span>{data.location}</span>
             </div>
 
@@ -135,7 +138,7 @@ export default function About({ onReady }) {
                   <p className='font-medium text-slate-900'>Spotify picks</p>
                   <p className='mt-1 text-xs text-slate-500'>My playlist</p>
                 </div>
-                <ArrowUpRight className='h-4 w-4 text-slate-500' />
+                <span className='icon-badge flex h-8 w-8 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 text-violet-700'><ArrowUpRight className='h-4 w-4' /></span>
               </div>
               <iframe
                 title='Spotify music player'

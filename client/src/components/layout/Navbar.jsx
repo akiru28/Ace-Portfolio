@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, LockKeyhole, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 import { getAssetUrl } from '../../api'
+import SlingButton from '../SlingButton'
 
 const BRAND_LOGO = getAssetUrl('assets/icons/AB logo.png')
 const ADMIN_URL = import.meta.env.DEV
@@ -47,15 +48,17 @@ export default function Navbar({ theme, onThemeToggle }) {
             Let's talk <ArrowUpRight className='h-3.5 w-3.5' />
           </a>
           <div className='ml-auto flex shrink-0 items-center gap-2 md:ml-6'>
-            <a
-              href={ADMIN_URL}
-              className='inline-flex items-center gap-1.5 rounded-lg border border-sky-200/80 bg-white/70 px-2.5 py-2 text-[11px] font-medium text-slate-600 transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-violet-300/40 dark:hover:bg-violet-500/15 dark:hover:text-violet-200'
-              aria-label='Admin login'
-              title='Admin login'
-            >
-              <LockKeyhole className='h-3.5 w-3.5' />
-              <span className='hidden sm:inline'>Admin</span>
-            </a>
+            <SlingButton
+              size={44}
+              ariaLabel='Admin login'
+              className='shrink-0'
+              padColor={theme === 'dark' ? '#111529' : '#ffffff'}
+              iconColor={theme === 'dark' ? '#c4b5fd' : '#6d28d9'}
+              accentColor={theme === 'dark' ? '#38bdf8' : '#7c3aed'}
+              wellColor={theme === 'dark' ? '#171d35' : '#e0f2fe'}
+              bandColor={theme === 'dark' ? '#64748b' : '#8b5cf6'}
+              onSend={() => window.location.assign(ADMIN_URL)}
+            />
             <button
               type='button'
               onClick={onThemeToggle}

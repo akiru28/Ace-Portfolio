@@ -30,7 +30,7 @@ For cross-origin deployments, set `CORS_ALLOWED_ORIGINS` on PHP to a comma-separ
 
 The existing `portfolio_db` database is not used or modified. `ace_portfolio_db` is the app's default so existing database content remains untouched.
 If you already imported an earlier version of this project's schema, import the updated `database/schema.sql` again to create the guestbook and contact-message tables; the table statements use `IF NOT EXISTS`.
-For an existing database, run `database/migrations/20260420_admin_management.sql` once in phpMyAdmin or TiDB's SQL editor. It adds admin content tables, supplies editable resume/homepage defaults and initial resume/achievement entries without replacing existing rows, and sets new guestbook posts to pending approval.
+For an existing database that already has admin management enabled, run `database/migrations/20261209_activities.sql` if the Activities table is not present. The PHP runtime adds the About section columns automatically; to prepare a database manually before deployment, run `database/migrations/20261209_about_content.sql` once. For an older database without admin management tables, run the admin-management, activities, and About migrations in chronological order.
 
 ### Environment configuration
 Copy `.env.example` to `.env` and set the values for your environment. The local XAMPP database defaults are `127.0.0.1:3306`, database `ace_portfolio_db`, username `root`, and an empty password. Keep `.env` private; it is ignored by Git and blocked from Apache requests. The loader reads `.env` on each PHP request, so no restart is needed for file changes. Restart Apache/PHP-FPM after changing process-level environment settings. If using Nginx, keep `.env` outside the public document root or configure Nginx to deny access to dotfiles.
@@ -103,11 +103,13 @@ Ace-Beralde-PHP-Portfolio/
 ```
 
 ## Editing your content
-- Use the protected admin pages to edit personal information, homepage content, resume sections, skills, projects, experience, certificates, and achievements. Changes are saved to the database and appear on the public pages; education/work experience entries are also used in the resume preview.
+- Use the protected admin pages to edit personal information, About content, homepage content, resume sections, skills, projects, experience, certificates, and achievements. About copy, section headings, profile-card labels, the Projects highlight, and Spotify playlist are managed separately from personal/contact details.
+- Changes are saved to the database and appear on the public pages; education/work experience entries are also used in the resume preview.
 - Skills may have an optional proficiency value for admin reference; percentages are intentionally not displayed on the public site.
 - The admin can upload profile and project images. On local XAMPP, uploaded files are stored under `assets/images/`; with `UPLOAD_STORAGE=cloudinary`, they are stored in Cloudinary.
+- Activities can be added, edited, hidden, reordered, and deleted from the admin sidebar. ZIP uploads are limited to 25 MB and are stored under `assets/Activities/` locally or in Cloudinary when enabled.
 - The admin inbox supports searching, pagination, read/unread status, and email replies. Guestbook posts remain hidden until approved in the admin.
-- Change the admin password through **More → Change password** after signing in.
+- Change the admin password through the admin sidebar after signing in.
 - Replace the included resume file if it is not the current version you want to share.
 
 ## Contact form behavior

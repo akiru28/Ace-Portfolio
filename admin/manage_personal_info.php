@@ -10,10 +10,10 @@ if ($record === false) {
 }
 
 $fields = [
-    'full_name', 'short_name', 'professional_title', 'tagline', 'about_me', 'about_journey',
-    'about_goal', 'email', 'phone', 'address', 'profile_image', 'about_image', 'photo_label',
+    'full_name', 'short_name', 'professional_title', 'tagline', 'email', 'phone', 'address',
+    'profile_image', 'about_image', 'photo_label',
     'course', 'resume_path', 'social_facebook', 'social_github', 'social_linkedin',
-    'social_instagram', 'stat_years', 'stat_projects', 'stat_technologies',
+    'social_instagram', 'stat_years', 'stat_technologies',
 ];
 $data = $record;
 $errors = [];
@@ -24,7 +24,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $data[$field] = admin_post_string($field);
     }
 
-    foreach (['full_name', 'professional_title', 'tagline', 'about_me', 'about_journey', 'address'] as $required) {
+    foreach (['full_name', 'professional_title', 'tagline', 'address'] as $required) {
         if ($data[$required] === '') {
             $errors[] = 'Please fill in ' . str_replace('_', ' ', $required) . '.';
         }
@@ -117,12 +117,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $statement = $pdo->prepare(
             'UPDATE personal_info SET
                 full_name = :full_name, short_name = :short_name, professional_title = :professional_title,
-                tagline = :tagline, about_me = :about_me, about_journey = :about_journey, about_goal = :about_goal,
-                email = :email, phone = :phone, address = :address, profile_image = :profile_image,
+                tagline = :tagline, email = :email, phone = :phone, address = :address, profile_image = :profile_image,
                 about_image = :about_image, photo_label = :photo_label, course = :course, resume_path = :resume_path,
                 social_facebook = :social_facebook, social_github = :social_github,
                 social_linkedin = :social_linkedin, social_instagram = :social_instagram,
-                stat_years = :stat_years, stat_projects = :stat_projects, stat_technologies = :stat_technologies
+                stat_years = :stat_years, stat_technologies = :stat_technologies
              WHERE id = 1'
         );
         $params = [];
@@ -141,7 +140,7 @@ admin_flash_message();
 <section class="admin-page-heading">
     <p class="admin-eyebrow">PROFILE SETTINGS</p>
     <h1>Personal information</h1>
-    <p class="admin-muted">Update your bio, contact details, photos, and social links.</p>
+    <p class="admin-muted">Update your identity, contact details, photos, and social links. About section content is managed separately.</p>
 </section>
 <?php if ($errors !== []): ?><div class="notice-error admin-notice" role="alert"><?php foreach ($errors as $error): ?><p><?= e($error) ?></p><?php endforeach; ?></div><?php endif; ?>
 <form class="admin-panel admin-form admin-content-form" method="post" enctype="multipart/form-data" action="manage_personal_info.php">
@@ -157,13 +156,6 @@ admin_flash_message();
         <label class="form-span">Location<input name="address" required maxlength="255" value="<?= e((string) $data['address']) ?>"></label>
         <label class="form-span">Tagline<textarea name="tagline" rows="2" required maxlength="500"><?= e((string) $data['tagline']) ?></textarea></label>
     </div>
-    <h2 class="form-section-title">About section</h2>
-    <div class="form-grid">
-        <label class="form-span">Introduction<textarea name="about_me" rows="3" required><?= e((string) $data['about_me']) ?></textarea></label>
-        <label class="form-span">Journey<textarea name="about_journey" rows="3" required><?= e((string) $data['about_journey']) ?></textarea></label>
-        <label class="form-span">Goal<textarea name="about_goal" rows="2"><?= e((string) $data['about_goal']) ?></textarea></label>
-        <label>Photo label<input name="photo_label" maxlength="80" value="<?= e((string) $data['photo_label']) ?>"></label>
-    </div>
     <h2 class="form-section-title">Images &amp; resume</h2>
     <div class="form-grid">
         <label>Hero photo<input type="file" name="profile_image_upload" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="profile_image" value="<?= e((string) $data['profile_image']) ?>"><small>Current: <?= e((string) $data['profile_image']) ?> · JPG, PNG, WebP, or GIF up to 5 MB.</small></label>
@@ -177,7 +169,6 @@ admin_flash_message();
         <label>LinkedIn URL<input type="url" name="social_linkedin" value="<?= e((string) $data['social_linkedin']) ?>"></label>
         <label>Instagram URL<input type="url" name="social_instagram" value="<?= e((string) $data['social_instagram']) ?>"></label>
         <label>Years learning<input name="stat_years" maxlength="30" value="<?= e((string) $data['stat_years']) ?>"></label>
-        <label>Projects completed<input name="stat_projects" maxlength="30" value="<?= e((string) $data['stat_projects']) ?>"></label>
         <label>Technologies<input name="stat_technologies" maxlength="30" value="<?= e((string) $data['stat_technologies']) ?>"></label>
     </div>
     <div class="form-actions"><button class="admin-button" type="submit">Save profile changes</button><a class="admin-button admin-button-quiet" href="../index.php" target="_blank" rel="noopener noreferrer">Preview site</a></div>

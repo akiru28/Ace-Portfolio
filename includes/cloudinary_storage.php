@@ -10,13 +10,16 @@ function upload_storage_uses_cloudinary(): bool
     return is_string($storage) && strtolower(trim($storage)) === 'cloudinary';
 }
 
-function upload_asset_to_cloudinary(string $temporaryFile, string $folder, string $resourceType): string
+function upload_asset_to_cloudinary(string $temporaryFile, string $folder, string $resourceType, string $rawExtension = 'pdf'): string
 {
     if (!is_file($temporaryFile)) {
         throw new RuntimeException('The uploaded file is unavailable.');
     }
     if (!in_array($resourceType, ['image', 'raw'], true)) {
         throw new InvalidArgumentException('Unsupported Cloudinary resource type.');
+    }
+    if ($resourceType === 'raw' && preg_match('/^[A-Za-z0-9]+$/', $rawExtension) !== 1) {
+        throw new InvalidArgumentException('Unsupported raw asset extension.');
     }
 
     $cloudName = trim((string) (getenv('CLOUDINARY_CLOUD_NAME') ?: ''));
@@ -45,7 +48,7 @@ function upload_asset_to_cloudinary(string $temporaryFile, string $folder, strin
 
         $publicId = bin2hex(random_bytes(16));
         if ($resourceType === 'raw') {
-            $publicId .= '.pdf';
+            $publicId .= '.' . strtolower($rawExtension);
         }
 
         $result = (new \Cloudinary\Api\Upload\UploadApi())->upload($temporaryFile, [

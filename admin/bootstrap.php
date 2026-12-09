@@ -100,6 +100,22 @@ function admin_certificate_file_is_valid(string $path, bool $required = true): b
         && is_file(__DIR__ . '/../' . $path);
 }
 
+function admin_activity_file_is_valid(string $path, bool $required = true): bool
+{
+    if ($path === '') {
+        return !$required;
+    }
+
+    if (admin_cloudinary_asset_is_valid($path, 'raw')) {
+        $assetPath = parse_url($path, PHP_URL_PATH);
+        return is_string($assetPath) && str_ends_with(strtolower($assetPath), '.zip');
+    }
+
+    return preg_match('#^assets/Activities/[A-Za-z0-9._() &,/-]+\.zip$#i', $path) === 1
+        && !str_contains($path, '..')
+        && is_file(__DIR__ . '/../' . $path);
+}
+
 function admin_cloudinary_asset_is_valid(string $url, string $resourceType): bool
 {
     if (!in_array($resourceType, ['image', 'raw'], true)) {

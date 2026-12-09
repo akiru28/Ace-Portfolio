@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>About | Ace Beralde</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark">AB</div>
+        <span>Ace Beralde</span>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="about.php">About PHP</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div>
+          <div class="eyebrow">About</div>
+          <h1 class="page-title">Passion for design and development.</h1>
+        </div>
+        <a class="button primary" href="mailto:ace.beralde@example.com">Email Me</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about-grid">
+        <div class="panel">
+          <h2>Who I am</h2>
+          <p>An Bachelor of Science Information Technology student under College of Computer Studies</p>
+          <p><strong>My goal</strong> is to keep learning and building work that is not only visually striking but also practical, accessible, and easy to use.</p>
+          <p><em>Creativity and problem-solving</em> drive everything I build.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Quick highlights</h3>
+          <ul class="skill-list">
+            <li>Responsive Layouts</li>
+            <li>Visual Design</li>
+            <li>Front-end</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="section-label">Experience</div>
+            <h2>My journey so far.</h2>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <h3>Learning Web Development</h3>
+            <p>Started exploring front-end technologies, understanding HTML structure, CSS styling, and JavaScript behavior.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>Developing Design Skills</h3>
+            <p>Focused on layout composition, spacing, typography, and interface consistency to create cleaner, stronger design systems.</p>
+          </div>
+          <div class="timeline-item">
+            <h3>Building Portfolio Work</h3>
+            <p>Created projects that combine technology with visual thinking, making each experience more useful and engaging for users.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> Ace Beralde</span>
+      <span><a href="index.html">Home</a> | <a href="contact.html">Contact</a> | <a href="mailto:ace.beralde@example.com">Email</a></span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

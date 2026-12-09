@@ -56,6 +56,48 @@ function database(): PDO
     );
 
     $connection->exec(
+        'CREATE TABLE IF NOT EXISTS activities (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(180) NOT NULL,
+            description TEXT NOT NULL,
+            activity_file VARCHAR(500) NOT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            is_published TINYINT UNSIGNED NOT NULL DEFAULT 1,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_activities_file (activity_file),
+            INDEX idx_activities_public_order (is_published, sort_order, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+
+    $seedActivities = [
+        ['PHP Variables, Arrays, Constants, and NULL', 'assets/Activities/PHP Variables, Arrays, Constants, and NULL.zip', 1],
+        ['PHP Operators', 'assets/Activities/(PHP Operators).zip', 2],
+        ['PHP Operators — Exercises', 'assets/Activities/(PHP Operators) 2.zip', 3],
+        ['Conditional Statements and Switch', 'assets/Activities/ConditionalStatementsAndSwitch.zip', 4],
+        ['Loops and Functions', 'assets/Activities/Loops and Functions.zip', 5],
+        ['Arrays 1', 'assets/Activities/Array 1.zip', 6],
+        ['Arrays 3–5', 'assets/Activities/Array3-5.zip', 7],
+        ['PHP Date, Time, File Handling, and Include', 'assets/Activities/Php Date & Time, Handling, & Include.zip', 8],
+        ['PHP Forms', 'assets/Activities/PHP_Forms.zip', 9],
+        ['PHP File Upload, Cookies, Sessions, and JavaScript', 'assets/Activities/PHP FILE UPLOAD, COOKIES, SESSIONS, AND INTRODUCTION TO JAVASCRIPT.zip', 10],
+        ['Personal Profile Website', 'assets/Activities/Personal Profile Website.zip', 11],
+    ];
+    $activitySeedStatement = $connection->prepare(
+        'INSERT IGNORE INTO activities (title, description, activity_file, sort_order)
+         VALUES (:title, "", :activity_file, :sort_order)'
+    );
+    foreach ($seedActivities as [$title, $activityFile, $sortOrder]) {
+        if (is_file(dirname(__DIR__) . '/' . $activityFile)) {
+            $activitySeedStatement->execute([
+                'title' => $title,
+                'activity_file' => $activityFile,
+                'sort_order' => $sortOrder,
+            ]);
+        }
+    }
+
+    $connection->exec(
         'CREATE TABLE IF NOT EXISTS contact_messages (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(100) NOT NULL,
@@ -119,16 +161,39 @@ function database(): PDO
             about_badge VARCHAR(100) NOT NULL DEFAULT "",
             about_tagline VARCHAR(150) NOT NULL DEFAULT "",
             about_role VARCHAR(100) NOT NULL DEFAULT "",
+            about_heading VARCHAR(150) NOT NULL DEFAULT "Curious by nature.",
+            about_heading_accent VARCHAR(150) NOT NULL DEFAULT "Builder by choice.",
+            about_description VARCHAR(500) NOT NULL DEFAULT "A little about the person, process, and learning journey behind the work.",
             updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
+
+    $aboutContentColumns = [
+        'about_heading' => 'VARCHAR(150) NOT NULL DEFAULT "Curious by nature."',
+        'about_heading_accent' => 'VARCHAR(150) NOT NULL DEFAULT "Builder by choice."',
+        'about_description' => 'VARCHAR(500) NOT NULL DEFAULT "A little about the person, process, and learning journey behind the work."',
+    ];
+    $existingAboutColumns = $connection->query(
+        "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'site_content'
+         AND COLUMN_NAME IN ('about_heading', 'about_heading_accent', 'about_description')"
+    )->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($aboutContentColumns as $column => $definition) {
+        if (!in_array($column, $existingAboutColumns, true)) {
+            $connection->exec('ALTER TABLE site_content ADD COLUMN `' . $column . '` ' . $definition);
+        }
+    }
+
     $connection->exec(
         'INSERT IGNORE INTO site_content
-            (id, availability_text, hero_roles, spotify_playlist_url, about_badge, about_tagline, about_role)
+            (id, availability_text, hero_roles, spotify_playlist_url, about_badge, about_tagline, about_role,
+             about_heading, about_heading_accent, about_description)
          VALUES
             (1, "Available for opportunities", "Matulog\nMagkape\nMag Milktea\nWala Lang",
              "https://open.spotify.com/playlist/0XMH8woVDOeQMGIp5jrjSD",
-             "Digital craftsman", "Design · Code · Iterate", "Full-stack developer")'
+             "Digital craftsman", "Design · Code · Iterate", "Full-stack developer",
+             "Curious by nature.", "Builder by choice.",
+             "A little about the person, process, and learning journey behind the work.")'
     );
 
     $seedCertificates = [

@@ -26,6 +26,7 @@ export const apiService = {
   getPersonalInfo: () => instance.get(API_BASE + '/get_personal_info.php'),
   getSkills: () => instance.get(API_BASE + '/get_skills.php'),
   getProjects: () => instance.get(API_BASE + '/get_projects.php'),
+  getActivities: () => instance.get(API_BASE + '/get_activities.php'),
   getCertificates: () => instance.get(API_BASE + '/get_certificates.php'),
   getAchievements: () => instance.get(API_BASE + '/get_achievements.php'),
   getExperience: () => instance.get(API_BASE + '/get_experience.php'),

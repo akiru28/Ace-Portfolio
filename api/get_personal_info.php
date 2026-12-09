@@ -54,6 +54,9 @@ try {
             'about_badge' => (string) $siteContent['about_badge'],
             'about_tagline' => (string) $siteContent['about_tagline'],
             'about_role' => (string) $siteContent['about_role'],
+            'about_heading' => (string) $siteContent['about_heading'],
+            'about_heading_accent' => (string) $siteContent['about_heading_accent'],
+            'about_description' => (string) $siteContent['about_description'],
         ],
         'updated_at'     => (string) $row['updated_at'],
     ]);

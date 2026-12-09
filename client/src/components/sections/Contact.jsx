@@ -126,7 +126,7 @@ export default function Contact({ onReady }) {
         <div className='grid gap-5 lg:grid-cols-[.9fr_1.1fr]'>
           <div className='rounded-2xl border border-sky-200/80 bg-white/85 p-5 shadow-[0_18px_45px_-35px_rgba(53,78,130,.35)] sm:p-7'>
             <div className='mb-6 flex items-center gap-3'>
-              <span className='flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-700'><Mail className='h-4 w-4' /></span>
+              <span className='icon-badge icon-badge--sky flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-700'><Mail className='h-4 w-4' /></span>
               <div>
                 <h3 className='font-display text-base font-semibold text-slate-900'>Send a message</h3>
                 <p className='mt-1 text-xs text-slate-500'>I usually reply as soon as I can.</p>
@@ -161,7 +161,7 @@ export default function Contact({ onReady }) {
 
           <div className='flex min-h-[620px] flex-col rounded-2xl border border-sky-200/80 bg-white/85 p-5 shadow-[0_18px_45px_-35px_rgba(53,78,130,.35)] sm:p-7'>
             <div className='mb-6 flex items-center gap-3'>
-              <span className='flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-700'><MessageCircle className='h-4 w-4' /></span>
+              <span className='icon-badge flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-violet-700'><MessageCircle className='h-4 w-4' /></span>
               <div>
                 <h3 className='font-display text-base font-semibold text-slate-900'>Guestbook</h3>
                 <p className='mt-1 text-xs text-slate-500'>Leave a kind word for the wall.</p>
@@ -242,7 +242,7 @@ function StatusMessage({ status }) {
 function ContactDetail({ icon: Icon, label, value, href }) {
   const contents = (
     <>
-      <Icon className='h-4 w-4 text-slate-500' />
+      <span className='icon-badge icon-badge--sky flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-sky-700'><Icon className='h-4 w-4' /></span>
       <span className='w-14 font-mono text-[9px] uppercase tracking-wider text-slate-600'>{label}</span>
       <span className='min-w-0 truncate text-xs text-slate-700'>{value}</span>
     </>

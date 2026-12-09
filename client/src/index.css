@@ -79,6 +79,111 @@
 }
 
 @layer components {
+  svg.lucide {
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    scale: 1;
+    transition: color .2s ease, filter .2s ease, scale .2s cubic-bezier(.2,.8,.2,1);
+  }
+
+  a:hover svg.lucide,
+  button:hover svg.lucide,
+  [role='tab']:hover svg.lucide {
+    scale: 1.08;
+    filter: drop-shadow(0 2px 5px rgba(124, 58, 237, .2));
+  }
+
+  .icon-badge {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: rgba(167, 139, 250, .34);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(237, 233, 254, .7));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 5px 16px rgba(76, 63, 135, .12);
+    transition: transform .24s cubic-bezier(.2,.8,.2,1), border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .icon-badge::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 25% 15%, rgba(196, 181, 253, .48), transparent 70%);
+    content: '';
+    pointer-events: none;
+  }
+
+  .icon-badge:hover {
+    transform: translateY(-2px) rotate(-4deg);
+    border-color: rgba(139, 92, 246, .56);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 9px 22px rgba(76, 63, 135, .18);
+  }
+
+  .icon-badge--sky {
+    border-color: rgba(56, 189, 248, .35);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78));
+  }
+
+  .icon-badge--sky::before {
+    background: radial-gradient(circle at 25% 15%, rgba(125, 211, 252, .48), transparent 70%);
+  }
+
+  .icon-badge--glass {
+    border-color: rgba(255, 255, 255, .24);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .2), rgba(56, 189, 248, .08));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 5px 16px rgba(0, 0, 0, .16);
+    backdrop-filter: blur(8px);
+  }
+
+  .icon-badge--glass::before {
+    background: radial-gradient(circle at 25% 15%, rgba(125, 211, 252, .28), transparent 70%);
+  }
+
+  :root.dark .icon-badge {
+    border-color: rgba(167, 139, 250, .3);
+    background: linear-gradient(145deg, rgba(38, 31, 65, .96), rgba(17, 21, 41, .96));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .28);
+  }
+
+  :root.dark .icon-badge--sky {
+    border-color: rgba(56, 189, 248, .28);
+    background: linear-gradient(145deg, rgba(19, 51, 72, .96), rgba(17, 21, 41, .96));
+  }
+
+  :root.dark .icon-badge--glass {
+    border-color: rgba(255, 255, 255, .24);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(56, 189, 248, .08));
+  }
+
+  .portfolio-tab-icon {
+    display: grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid rgba(148, 163, 184, .24);
+    border-radius: .55rem;
+    background: rgba(255, 255, 255, .58);
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+
+  [role='tab'][aria-selected='true'] .portfolio-tab-icon {
+    border-color: rgba(255, 255, 255, .32);
+    background: rgba(255, 255, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+  }
+
+  :root.dark .portfolio-tab-icon {
+    border-color: rgba(148, 163, 184, .18);
+    background: rgba(15, 23, 42, .45);
+  }
+
+  :root.dark [role='tab'][aria-selected='true'] .portfolio-tab-icon {
+    border-color: rgba(255, 255, 255, .3);
+    background: rgba(255, 255, 255, .15);
+  }
+
   .section-shell {
     border-top: 1px solid rgba(101, 125, 169, .14);
     background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 34%, transparent 80%);
@@ -96,6 +201,22 @@
     font-size: 10px;
     letter-spacing: .19em;
     text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg.lucide,
+    .icon-badge,
+    .portfolio-tab-icon {
+      transition: none;
+    }
+
+    .icon-badge:hover,
+    a:hover svg.lucide,
+    button:hover svg.lucide,
+    [role='tab']:hover svg.lucide {
+      transform: none;
+      scale: 1;
+    }
   }
 
   :root.dark .section-kicker {

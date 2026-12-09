@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark">AB</div>
+        <span>Ace Beralde</span>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#index">Home</a>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="about.html">About Page</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">BSIT</div>
+          <h1>Beralde <span class="highlight">Ace</span></h1>
+          <p class="lead">An Bachelor of Science Information Technology student under College of Computer Studies</p>
+          <div class="hero-actions">
+          </div>
+          <div class="stat-row">
+            <div class="stat-box">
+              <strong>Matcha</strong>
+            </div>
+            <div class="stat-box">
+              <strong>Coffee</strong>
+            </div>
+            <div class="stat-box">
+              <strong>Music</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="portrait-frame">
+            <div class="portrait-image">
+              <img src="images/ace.jpg" alt="A portrait of Ace Beralde" />
+            </div>
+          </div>
+          <div class="badge">
+            <strong>IT</strong>
+            <span>Cute</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="section-label">My Projects</div>
+            <h2>Highlights</h2>
+          </div>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card">
+            <img src="images/project 1.png" alt="Project showcase 1" />
+            <div class="content">
+              <h3>Ace Fitness</h3>
+              <p>A Gym Equipment Shop.</p>
+              <div class="project-tags">
+                <span>UI</span>
+                <span>UX</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <img src="images/delta.png" alt="Project showcase 2" />
+            <div class="content">
+              <h3>Delta</h3>
+              <p>A learning module. This was created by my group.</p>
+              <div class="project-tags">
+                <span>UI</span>
+                <span>UX</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <img src="images/home.png" alt="my pic" />
+            <div class="content">
+              <h3>Portfolio</h3>
+              <p>A portfolio of mine</p>
+              <div class="project-tags">
+                <span>UI</span>
+                <span>UX</span>
+                <span>Web</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="section-label">Profile</div>
+            <h2>My Personal Information.</h2>
+          </div>
+        </div>
+
+        <div class="table-wrap panel">
+          <table class="info-table" aria-label="Personal information table">
+            <tbody>
+              <tr>
+                <th scope="row">Name</th>
+                <td>Ace Beralde</td>
+              </tr>
+              <tr>
+                <th scope="row">Major</th>
+                <td>Information Technology</td>
+              </tr>
+              <tr>
+                <th scope="row">Interests</th>
+                <td>Web Development, UI/UX, Design Systems</td>
+              </tr>
+              <tr>
+                <th scope="row">Address</th>
+                <td>Nogpo, Libon, Albay</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-box">
+          <h3>Let’s build something memorable together.</h3>
+          <a class="button primary" href="contact.html">Contact Me</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> Ace Beralde</span>
+      <span><a href="mailto:ace.beralde@example.com">acberalde@my.cspc.edu.ph</a></span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
